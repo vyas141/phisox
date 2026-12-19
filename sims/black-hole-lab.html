@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Black hole lab</title>
-<meta name="claude:search" content="A realistic 3D black hole you can spin around, with a disk whose colour and brightness follow real relativity, bent starlight and a dark shadow. Set the black hole's mass and spin, then drop in a planet, a star or a whole galaxy and see spaghettification, a tidal disruption flare or a galaxy merger with quasar jets. Live readouts of horizon size and tidal distances, in English and Telugu. A space science simulator for a virtual physics lab.">
+<meta name="claude:search" content="A realistic 3D black hole you can spin around, with a disk whose colour and brightness follow real relativity, bent starlight and a dark shadow. Set the black hole's mass and spin, then drop in a planet, a star, a whole galaxy, an asteroid, a comet, a moon, a red giant, a white dwarf, a neutron star, a gas cloud or a star cluster and see spaghettification, a tidal disruption flare or a galaxy merger with quasar jets. Live readouts of horizon size and tidal distances, in English and Telugu. A space science simulator for a virtual physics lab.">
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
@@ -36,6 +36,12 @@ aside{background:var(--panel);padding:18px 20px 24px;display:flex;flex-direction
 .acts button:hover{border-color:var(--ice)}
 .acts button[aria-pressed=true]{border-color:var(--hot);background:#2a160b}
 .acts .dot{flex:none;width:18px;height:18px;border-radius:50%}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}
+.more .grp{grid-column:1/-1;font-size:13px;color:var(--mute);margin:6px 0 0}
+.more button{font:inherit;font-size:14px;font-weight:600;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#12202a;color:var(--ink);cursor:pointer;padding:6px 10px;text-align:left;display:flex;align-items:center;gap:8px}
+.more button:hover{border-color:var(--ice)}.more button[aria-pressed=true]{border-color:var(--hot);background:#2a160b}
+.more .dot{flex:none;width:16px;height:16px;border-radius:50%}
+.card .fate{margin-top:8px;color:var(--hot);font-size:14px;font-weight:600}
 #reset{background:none}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 .ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
@@ -89,7 +95,8 @@ h3{font-size:15px;margin:0;color:var(--ice);font-weight:600}
       <button id="b-gal" aria-pressed="false"><span class="dot" style="background:radial-gradient(circle,#fff6dd,#7b8cff 60%,transparent 70%)"></span><span data-t="b_gal">Send a galaxy</span></button>
       <button id="reset"><span data-t="b_reset">Reset</span></button>
     </div>
-    <div class="card"><h2 id="c-title"></h2><p id="c-text"></p></div>
+    <div><h3 data-t="g_more">More things to send in</h3><div class="more" id="more"></div></div>
+    <div class="card"><h2 id="c-title"></h2><p id="c-text"></p><p id="c-fate" class="fate"></p></div>
     <h3 data-t="g_bh">Your black hole</h3>
     <div class="ctl"><label for="c-m"><span data-t="c_m">Mass</span><output id="o-m"></output></label><input type="range" id="c-m" min="0.5" max="10.5" step="0.01">
       <div class="chips" id="mp"><button data-m="1" data-t="m_st">Stellar, 10 suns</button><button data-m="6.633" data-t="m_sgr">Sagittarius A*</button><button data-m="9.813" data-t="m_m87">M87*</button></div></div>
@@ -114,7 +121,24 @@ h3{font-size:15px;margin:0;color:var(--ice);font-weight:600}
 <script>
 {
 const T={
-en:{title:"Black hole lab",sub:"Drag to look around. Set the black hole, send something in and watch what gravity does.",b_planet:"Drop a planet",b_star:"Drop a star",b_gal:"Send a galaxy",b_reset:"Reset",
+en:{grp0:"Small bodies",grp1:"Stars and star remains",grp2:"Big clouds",g_more:"More things to send in",here:"With this black hole:",
+b_asteroid:"Asteroid",b_comet:"Comet",b_moon:"Moon",b_dwarf:"Dwarf planet",b_rogue:"Rogue planet",b_giant:"Red giant",b_wd:"White dwarf",b_ns:"Neutron star (pulsar)",b_mag:"Magnetar",b_cloud:"Gas cloud (nebula)",b_cluster:"Star cluster",
+n_asteroid:"asteroid",n_comet:"comet",n_moon:"moon",n_dwarf:"dwarf planet",n_rogue:"rogue planet",n_wd:"white dwarf",n_ns:"neutron star",n_mag:"magnetar",
+asteroid_t:"An asteroid falls in",asteroid:"A rocky leftover from when the planets formed, here one as big as Vesta (525 km). Rock is stiff, but near a black hole the tide still wins: it cracks into rubble that spreads into a thin stream and glows as it heats up.",
+comet_t:"A comet falls in",comet:"A dirty snowball a few kilometres wide. Light from the disk boils its ice into a glowing coma and a tail that points away from the light. It is so small and loose that it is torn apart far from the hole, and its ice turns to gas.",
+moon_t:"A moon falls in",moon:"A moon like ours, 3,475 km across. Tides stretch it into a long stream of rock well before it reaches the horizon, just like a planet.",
+dwarf_t:"A dwarf planet falls in",dwarf:"A small world like Pluto, with an icy crust over rock. It is pulled apart into a stream of ice and rock that joins the disk.",
+rogue_t:"A rogue planet falls in",rogue:"A Jupiter-sized planet with no star, drifting alone between the stars. Billions of them may roam our galaxy. Its gas is pulled into a long stream that feeds the disk.",
+giant_t:"A red giant is stripped",giant:"An old star swollen to about 100 times the Sun's width. Its puffy outer layers are torn off very far out and make a long, slow flare. Its small, dense core, a future white dwarf, survives the first pass and falls on alone.",
+wd_t:"A white dwarf is torn apart",wd:"The leftover core of a star like the Sun: the Sun's mass packed into a ball the size of the Earth. Only small black holes can tear one apart, and when they do the squeeze can set off nuclear burning and a short, unusual flare.",
+ns_t:"A neutron star falls in",ns:"More than the Sun's mass crushed into a ball about 24 km wide, spinning many times a second. Its radio beams sweep around like a lighthouse, so we see it as a pulsar. As it spirals in it sends out gravitational waves. If the black hole is small and spins fast, the star is torn apart first and makes a kilonova, a blast where gold and platinum are made.",
+mag_t:"A magnetar falls in",mag:"A neutron star with the strongest magnet known, about a thousand trillion times Earth's. Quakes in its crust set off bright bursts. Falling in, it acts like any neutron star: gravitational waves, then either a kilonova or a clean plunge.",
+cloud_t:"A gas cloud falls in",cloud:"A cloud of gas and dust, like a small nebula. It is far too big to fall straight in, so it is sheared into a long thread that wraps around the hole and slowly feeds the disk, which brightens. Astronomers watched a cloud called G2 pass Sagittarius A* in 2014.",
+cluster_t:"A star cluster arrives",cluster:"Thousands of stars held together by their own gravity. The black hole stretches the cluster into a stream. A few stars are flung out at huge speed (the Hills mechanism, which makes hypervelocity stars), a few are torn apart in small flares, and the rest join the swirl.",
+solidw_t:"It falls in whole",solidw:"This black hole is so big that its tides are gentle at the horizon. The {n} crosses in one piece, slowly reddening and fading from view, and is only torn apart deep inside, where no one can see.",
+compactw_t:"It plunges in whole",compactw:"The {n} is so small and dense that the tide can't tear it before it crosses the horizon. As the two spiral together they send out gravitational waves, the ripples that LIGO detects, and then it vanishes with no flare.",
+s_wave:"Gravitational waves",s_kilo:"Kilonova",s_core:"The core falls on alone",s_feed:"Feeding the disk",s_fling:"Stars flung out",s_coma:"Ice boiling off",
+title:"Black hole lab",sub:"Drag to look around. Set the black hole, send something in and watch what gravity does.",b_planet:"Drop a planet",b_star:"Drop a star",b_gal:"Send a galaxy",b_reset:"Reset",
 lbl_s:"Shadow",lbl_d:"Accretion disk",lbl_p:"Photon ring",speed:"Speed",path_s:"Spiral in",path_d:"Fall straight in",
 g_bh:"Your black hole",c_m:"Mass",c_a:"Spin",h_a:"A faster spin lets gas orbit closer before it plunges, so the disk reaches deeper and burns hotter.",
 m_st:"Stellar, 10 suns",m_sgr:"Sagittarius A*",m_m87:"M87*",
@@ -132,7 +156,24 @@ star_t:"A star is torn apart",star:"Before it reaches the horizon, tides rip the
 starw_t:"A star is swallowed whole",starw:"Above about 100 million suns, a star like ours crosses the horizon before tides can tear it. There is no flare: the star simply reddens, dims and disappears.",
 gal_t:"A galaxy arrives",gal:"A galaxy is billions of times wider than a black hole, so it can't simply fall in. Instead the galaxies merge: gravity flings stars into long tidal tails, the two central black holes spiral together and merge with a burst of gravitational waves, and gas pouring in lights up a quasar with jets.",
 s_fall:"Falling in",s_stretch:"Stretching",s_shred:"Torn apart",s_flare:"Flare",s_gone:"Swallowed",s_fade:"Fading at the horizon",s_tails:"Tidal tails",s_merge:"Black holes merge",s_quasar:"Quasar with jets"},
-te:{title:"కృష్ణబిలం ల్యాబ్",sub:"చుట్టూ చూడటానికి లాగండి. కృష్ణబిలాన్ని సెట్ చేసి, ఏదైనా లోపలికి పంపి, గురుత్వాకర్షణ ఏం చేస్తుందో చూడండి.",b_planet:"గ్రహాన్ని పంపండి",b_star:"నక్షత్రాన్ని పంపండి",b_gal:"గెలాక్సీని పంపండి",b_reset:"రీసెట్",
+te:{grp0:"చిన్న ఖగోళ వస్తువులు",grp1:"నక్షత్రాలు, వాటి అవశేషాలు",grp2:"పెద్ద మేఘాలు",g_more:"ఇంకా ఏవి పంపవచ్చు",here:"ఈ కృష్ణబిలం దగ్గర:",
+b_asteroid:"గ్రహశకలం",b_comet:"తోకచుక్క",b_moon:"ఉపగ్రహం (చంద్రుడు)",b_dwarf:"మరుగుజ్జు గ్రహం",b_rogue:"ఒంటరి గ్రహం",b_giant:"ఎర్ర మహానక్షత్రం",b_wd:"శ్వేత మరుగుజ్జు",b_ns:"న్యూట్రాన్ నక్షత్రం (పల్సార్)",b_mag:"మాగ్నెటార్",b_cloud:"వాయు మేఘం (నెబ్యులా)",b_cluster:"నక్షత్ర గుచ్ఛం",
+n_asteroid:"గ్రహశకలం",n_comet:"తోకచుక్క",n_moon:"ఉపగ్రహం",n_dwarf:"మరుగుజ్జు గ్రహం",n_rogue:"ఒంటరి గ్రహం",n_wd:"శ్వేత మరుగుజ్జు",n_ns:"న్యూట్రాన్ నక్షత్రం",n_mag:"మాగ్నెటార్",
+asteroid_t:"ఒక గ్రహశకలం లోపలికి పడుతోంది",asteroid:"గ్రహాలు పుట్టినప్పుడు మిగిలిపోయిన రాతి ముక్క, ఇక్కడ వెస్టా అంత పెద్దది (525 కి.మీ). రాయి గట్టిది, కానీ కృష్ణబిలం దగ్గర టైడల్ బలమే గెలుస్తుంది: అది ముక్కలై, సన్నని ధారగా విస్తరించి, వేడెక్కి మెరుస్తుంది.",
+comet_t:"ఒక తోకచుక్క లోపలికి పడుతోంది",comet:"కొన్ని కిలోమీటర్ల వెడల్పు ఉన్న మురికి మంచు బంతి. డిస్క్ కాంతి దాని మంచును మరిగించి, మెరిసే కోమాను, కాంతికి వ్యతిరేక దిశలో తోకను తయారుచేస్తుంది. ఇది చాలా చిన్నది, వదులుగా ఉంటుంది కాబట్టి కృష్ణబిలానికి చాలా దూరంలోనే చీలిపోతుంది, దాని మంచు వాయువుగా మారుతుంది.",
+moon_t:"ఒక ఉపగ్రహం లోపలికి పడుతోంది",moon:"మన చంద్రుని లాంటి ఉపగ్రహం, 3,475 కి.మీ వెడల్పు. హొరైజన్ చేరక చాలా ముందే టైడల్ బలాలు దాన్ని పొడవైన రాతి ధారగా సాగదీస్తాయి, గ్రహం లాగే.",
+dwarf_t:"ఒక మరుగుజ్జు గ్రహం లోపలికి పడుతోంది",dwarf:"ప్లూటో లాంటి చిన్న ప్రపంచం, రాతిపై మంచు పొర. అది మంచు, రాతి ధారగా చీలి డిస్క్‌లో కలుస్తుంది.",
+rogue_t:"ఒక ఒంటరి గ్రహం లోపలికి పడుతోంది",rogue:"సూర్యుడు లేకుండా నక్షత్రాల మధ్య ఒంటరిగా తిరిగే గురుడంత పెద్ద గ్రహం. మన గెలాక్సీలో ఇలాంటివి కోట్ల సంఖ్యలో ఉండవచ్చు. దాని వాయువు పొడవైన ధారగా లాగబడి డిస్క్‌కు ఆహారమవుతుంది.",
+giant_t:"ఎర్ర మహానక్షత్రం పొరలు ఊడిపోతున్నాయి",giant:"సూర్యుని కంటే సుమారు 100 రెట్లు వెడల్పుగా ఉబ్బిన ముసలి నక్షత్రం. దాని వదులైన బయటి పొరలు చాలా దూరంలోనే చీలిపోయి, పొడవైన, నెమ్మదైన మంటను చేస్తాయి. దాని చిన్న, దట్టమైన కేంద్రం (భవిష్యత్ శ్వేత మరుగుజ్జు) మొదటి దెబ్బను తట్టుకుని ఒంటరిగా లోపలికి పడుతుంది.",
+wd_t:"శ్వేత మరుగుజ్జు చీలిపోతోంది",wd:"సూర్యుని లాంటి నక్షత్రం మిగిల్చిన కేంద్రం: సూర్యుని ద్రవ్యరాశి భూమి అంత బంతిలో కుదించబడింది. చిన్న కృష్ణబిలాలు మాత్రమే దీన్ని చీల్చగలవు. అలా జరిగినప్పుడు ఆ ఒత్తిడి అణు దహనాన్ని మొదలుపెట్టి, ఒక చిన్న, అరుదైన మంటను చేయగలదు.",
+ns_t:"ఒక న్యూట్రాన్ నక్షత్రం లోపలికి పడుతోంది",ns:"సూర్యుని కంటే ఎక్కువ ద్రవ్యరాశి సుమారు 24 కి.మీ బంతిలో కుదించబడి, సెకనుకు చాలాసార్లు తిరుగుతుంది. దాని రేడియో కిరణాలు లైట్‌హౌస్‌లా తిరుగుతాయి, అందుకే మనకు అది పల్సార్‌గా కనిపిస్తుంది. సుడులు తిరుగుతూ లోపలికి వస్తున్నప్పుడు గురుత్వ తరంగాలను పంపుతుంది. కృష్ణబిలం చిన్నదై వేగంగా తిరుగుతుంటే, నక్షత్రం ముందే చీలి కిలోనోవా అనే పేలుడును చేస్తుంది, అక్కడే బంగారం, ప్లాటినం తయారవుతాయి.",
+mag_t:"ఒక మాగ్నెటార్ లోపలికి పడుతోంది",mag:"తెలిసిన వాటిలో అత్యంత బలమైన అయస్కాంతం ఉన్న న్యూట్రాన్ నక్షత్రం, భూమి అయస్కాంతం కంటే సుమారు వెయ్యి లక్షల కోట్ల రెట్లు. దాని పైపొరలో భూకంపాలు ప్రకాశవంతమైన మెరుపులను పుట్టిస్తాయి. లోపలికి పడేటప్పుడు ఇది మిగతా న్యూట్రాన్ నక్షత్రాల లాగే ప్రవర్తిస్తుంది: గురుత్వ తరంగాలు, తర్వాత కిలోనోవా లేదా నేరుగా మునిగిపోవడం.",
+cloud_t:"ఒక వాయు మేఘం లోపలికి పడుతోంది",cloud:"వాయువు, ధూళితో కూడిన మేఘం, ఒక చిన్న నెబ్యులా లాంటిది. ఇది నేరుగా పడటానికి చాలా పెద్దది, కాబట్టి కృష్ణబిలం చుట్టూ చుట్టుకునే పొడవైన దారంలా సాగి, మెల్లగా డిస్క్‌కు ఆహారమవుతుంది, డిస్క్ ప్రకాశం పెరుగుతుంది. 2014లో G2 అనే మేఘం సజిటేరియస్ A* దగ్గరగా వెళ్లడాన్ని శాస్త్రవేత్తలు గమనించారు.",
+cluster_t:"ఒక నక్షత్ర గుచ్ఛం వస్తోంది",cluster:"తమ సొంత గురుత్వాకర్షణతో కలిసి ఉండే వేలాది నక్షత్రాలు. కృష్ణబిలం ఆ గుచ్ఛాన్ని ధారగా సాగదీస్తుంది. కొన్ని నక్షత్రాలు చాలా వేగంగా బయటకు విసిరేయబడతాయి (హిల్స్ పద్ధతి, దీనివల్లే అతివేగ నక్షత్రాలు పుడతాయి), కొన్ని చిన్న మంటలతో చీలిపోతాయి, మిగిలినవి సుడిలో కలుస్తాయి.",
+solidw_t:"ఇది మొత్తంగా లోపలికి పడుతోంది",solidw:"ఈ కృష్ణబిలం చాలా పెద్దది, అందుకే హొరైజన్ వద్ద టైడల్ బలాలు తక్కువ. ఈ {n} ముక్కలు కాకుండా దాటుతుంది, మెల్లగా ఎర్రబడి కనుమరుగవుతుంది; ఎవరూ చూడలేని లోపలే అది చీలిపోతుంది.",
+compactw_t:"ఇది నేరుగా మునిగిపోతోంది",compactw:"ఈ {n} చాలా చిన్నది, దట్టమైనది, అందుకే హొరైజన్ దాటక ముందు టైడల్ బలం దాన్ని చీల్చలేదు. రెండూ సుడులు తిరుగుతూ దగ్గరయ్యేటప్పుడు గురుత్వ తరంగాలను (LIGO పట్టుకునే అలలు) పంపుతాయి, తర్వాత అది మంట లేకుండా మాయమవుతుంది.",
+s_wave:"గురుత్వ తరంగాలు",s_kilo:"కిలోనోవా",s_core:"కేంద్రం ఒంటరిగా పడుతోంది",s_feed:"డిస్క్‌కు ఆహారం",s_fling:"నక్షత్రాలు విసిరేయబడ్డాయి",s_coma:"మంచు మరుగుతోంది",
+title:"కృష్ణబిలం ల్యాబ్",sub:"చుట్టూ చూడటానికి లాగండి. కృష్ణబిలాన్ని సెట్ చేసి, ఏదైనా లోపలికి పంపి, గురుత్వాకర్షణ ఏం చేస్తుందో చూడండి.",b_planet:"గ్రహాన్ని పంపండి",b_star:"నక్షత్రాన్ని పంపండి",b_gal:"గెలాక్సీని పంపండి",b_reset:"రీసెట్",
 lbl_s:"నీడ",lbl_d:"అక్రీషన్ డిస్క్",lbl_p:"ఫోటాన్ రింగ్",speed:"వేగం",path_s:"సుడులు తిరుగుతూ",path_d:"నేరుగా పడటం",
 g_bh:"మీ కృష్ణబిలం",c_m:"ద్రవ్యరాశి",c_a:"భ్రమణం",h_a:"వేగంగా తిరిగే కృష్ణబిలం చుట్టూ వాయువు మరింత దగ్గరగా తిరగగలదు, అందుకే డిస్క్ లోతుకు చేరి మరింత వేడిగా మండుతుంది.",
 m_st:"నక్షత్ర స్థాయి, 10 సూర్యులు",m_sgr:"సజిటేరియస్ A*",m_m87:"M87*",
@@ -188,14 +229,34 @@ function readouts(){
  $('v-p').textContent=P.rPerson<P.horizonKm?tr('inside'):fmtKm(P.rPerson)+' ('+(P.rPerson/P.horizonKm).toFixed(P.rPerson/P.horizonKm<100?1:0)+' '+tr('xh')+')';
  $('v-s').textContent=P.rStar<P.horizonKm*1.05?tr('whole'):tr('torn').replace('{d}',fmtKm(P.rStar));
  document.querySelectorAll('#mp button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.m-S.lm)<0.005));
+ if($('c-fate'))$('c-fate').textContent=fateLine();
 }
-function cardKey(){return mode==='idle'?'idle':(mode==='planet'||mode==='star')&&whole?mode+'w':mode}
+
+// objects you can send in: radius in km and mass in suns set the tidal radius R*(M/m)^(1/3)
+const OBJ={planet:{k:'p',R:6371,m:3.0e-6},star:{k:'s',R:696000,m:1},
+asteroid:{k:'solid',g:0,R:262,m:1.3e-10,vis:.15,tex:['#7d746b','#5e564f','#9a8f84'],deb:[[.62,.57,.5],[.45,.42,.38],[.8,.74,.66]],dot:'radial-gradient(circle at 35% 35%,#b8aea2,#5e564f)'},
+comet:{k:'solid',g:0,R:5,m:5e-18,vis:.11,tex:['#4a4640','#2f2c28','#6b665e'],deb:[[.75,.9,1],[.92,.96,1],[.55,.62,.7]],tail:1,dot:'radial-gradient(circle at 40% 40%,#eaf6ff,#7fb6d8 50%,transparent 72%)'},
+moon:{k:'solid',g:0,R:1737,m:3.7e-8,vis:.2,tex:['#9c9a96','#7a7874','#bdbab4'],deb:[[.7,.7,.68],[.55,.54,.52],[.85,.84,.8]],dot:'radial-gradient(circle at 35% 35%,#e6e4df,#7a7874)'},
+dwarf:{k:'solid',g:0,R:1188,m:6.6e-9,vis:.18,tex:['#c9a98a','#8f6a4e','#efe2d0'],deb:[[.85,.72,.6],[.6,.45,.35],[.95,.9,.85]],dot:'radial-gradient(circle at 35% 35%,#f2e4d2,#8f6a4e)'},
+rogue:{k:'solid',g:0,R:69911,m:9.5e-4,vis:.4,tex:['#b99470','#8a6644','#e3cba7'],band:1,deb:[[.85,.7,.52],[.7,.55,.4],[.95,.88,.75]],dot:'radial-gradient(circle at 35% 35%,#ead2b0,#7d5a3c)'},
+giant:{k:'giant',g:1,R:6.96e7,m:1.1,vis:1.15,dot:'radial-gradient(circle,#ffd2a0,#ff6a2a)'},
+wd:{k:'compact',g:1,R:7000,m:.6,vis:.14,K:25000,dot:'radial-gradient(circle,#fff,#b9d4ff)'},
+ns:{k:'compact',g:1,R:12,m:1.4,vis:.11,K:1e6,beams:1,dot:'radial-gradient(circle,#fff,#7fb0ff 55%,transparent 72%)'},
+mag:{k:'compact',g:1,R:12,m:1.4,vis:.11,K:1e6,mag:1,dot:'radial-gradient(circle,#fff,#c77dff 55%,transparent 72%)'},
+cloud:{k:'cloud',g:2,dot:'radial-gradient(circle,#ff7fae,#7f5cff 60%,transparent 72%)'},
+cluster:{k:'cluster',g:2,dot:'radial-gradient(circle,#fff,#ffe1a0 30%,transparent 70%)'}};
+const MORE=['asteroid','comet','moon','dwarf','rogue','giant','wd','ns','mag','cloud','cluster'];
+$('more').innerHTML=[0,1,2].map(g=>`<p class="grp" data-t="grp${g}"></p>`+MORE.filter(k=>OBJ[k].g===g).map(k=>`<button id="b-${k}" aria-pressed="false"><span class="dot" style="background:${OBJ[k].dot}"></span><span data-t="b_${k}"></span></button>`).join('')).join('');
+const rtKm=o=>o.R*Math.cbrt(P.M/o.m);
+function fateLine(){const o=OBJ[mode];if(!o||!o.R)return'';const rt=rtKm(o),x=rt/P.horizonKm;
+ return tr('here')+' '+(x<=1.05?tr('whole'):tr('torn').replace('{d}',fmtKm(rt))+' ('+x.toFixed(x<100?1:0)+' '+tr('xh')+')')}
+function cardKey(){if(mode==='idle')return'idle';const o=OBJ[mode];if(whole&&o&&o.k==='solid')return'solidw';if(whole&&o&&o.k==='compact')return'compactw';return (mode==='planet'||mode==='star')&&whole?mode+'w':mode}
 function applyLang(){
  document.documentElement.lang=S.lang;
  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=tr(e.dataset.t)});
  $('l-en').setAttribute('aria-pressed',S.lang==='en');$('l-te').setAttribute('aria-pressed',S.lang==='te');
  $('p-sp').setAttribute('aria-pressed',S.path==='s');$('p-dr').setAttribute('aria-pressed',S.path==='d');
- const k=cardKey();$('c-title').textContent=tr(k+'_t');$('c-text').textContent=tr(k);
+ const k=cardKey();$('c-title').textContent=tr(k+'_t');$('c-text').textContent=tr(k).replace('{n}',tr('n_'+mode));$('c-fate').textContent=fateLine();
  $('stage').textContent=stageKey?tr(stageKey):'';readouts();
 }
 function setLang(l){S.lang=l;save();applyLang()}
@@ -337,7 +398,7 @@ function updDebris(dt){
     if(q.dead)continue;
     if(q.out){q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.life-=dt;if(q.life<=0){q.dead=1;continue}
       const f=Math.min(1,q.life/4);dPos[n*3]=q.x;dPos[n*3+1]=q.y;dPos[n*3+2]=q.z;dCol[n*3]=q.c[0]*f;dCol[n*3+1]=q.c[1]*f;dCol[n*3+2]=q.c[2]*f;n++;continue}
-    q.phi+=2.2/Math.pow(q.r,1.5)*dt;q.vr-=0.32/(q.r*q.r)*dt;q.r+=q.vr*dt;q.y*=1-Math.min(1,1.3*dt);
+    q.phi+=2.2/Math.pow(q.r,1.5)*dt;q.vr-=0.32/(q.r*q.r)*dt;q.r+=q.vr*dt;q.y*=1-Math.min(1,(q.yd??1.3)*dt);
     if(q.r<hz*1.03){q.dead=1;continue}
     const heat=Math.min(1,Math.max(0,(4.2-q.r)/3));
     const red=Math.min(1,Math.max(0,(q.r-hz)/(sh*1.2-hz)));
@@ -410,18 +471,120 @@ function updGalaxy(dt){
   return G.t;
 }
 
+
+// generic object for the extra things you can send in
+const obj=new THREE.Group();obj.visible=false;scene.add(obj);
+let objBall=null,objMat=null,objGlow=null,beams=null,coma=null,tailPts=null,core=null,coreMat=null;
+function texCanvas(cols,band){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle=cols[0];g.fillRect(0,0,256,128);
+ if(band){for(let y=0;y<128;y+=3+Math.random()*7){g.globalAlpha=.5;g.fillStyle=cols[1+((Math.random()*2)|0)];g.fillRect(0,y,256,2+Math.random()*5)}}
+ else for(let i=0;i<140;i++){g.globalAlpha=.55;g.fillStyle=cols[1+((Math.random()*2)|0)];g.beginPath();g.arc(Math.random()*256,Math.random()*128,2+Math.random()*12,0,7);g.fill()}
+ g.globalAlpha=1;return new THREE.CanvasTexture(c)}
+function buildObj(k){const o=OBJ[k];
+ while(obj.children.length){const c=obj.children[0];obj.remove(c);c.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
+ if(tailPts){scene.remove(tailPts);tailPts=null}
+ beams=coma=objGlow=core=coreMat=null;obj.scale.set(1,1,1);obj.rotation.set(0,0,0);
+ if(o.k==='solid'){objMat=new THREE.MeshStandardMaterial({map:texCanvas(o.tex,o.band),roughness:.9,metalness:0});objBall=new THREE.Mesh(new THREE.SphereGeometry(o.vis,40,28),objMat);obj.add(objBall);
+  if(o.tail){coma=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xbfe6ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));coma.scale.set(.9,.9,1);obj.add(coma);
+   const n=300,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));
+   tailPts=new THREE.Points(g,new THREE.PointsMaterial({size:.09,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));tailPts.frustumCulled=false;scene.add(tailPts)}
+  return}
+ const giant=o.k==='giant',c=giant?[1,.62,.4]:bbRGB(o.K);
+ objMat=giant?new THREE.MeshBasicMaterial({map:starTex(),color:0xffa066}):new THREE.MeshBasicMaterial({color:new THREE.Color(...c.map(x=>Math.min(1,x*1.1)))});
+ objBall=new THREE.Mesh(new THREE.SphereGeometry(o.vis,40,28),objMat);obj.add(objBall);
+ const gc=o.mag?'rgba(200,130,255,.7)':giant?'rgba(255,140,70,.5)':'rgba(170,200,255,.6)';
+ objGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex([[0,'rgba(255,255,255,1)'],[.25,gc],[1,'rgba(0,0,0,0)']]),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+ const gs=giant?o.vis*4:1.6;objGlow.scale.set(gs,gs,1);obj.add(objGlow);
+ if(o.beams||o.mag){const wrap=new THREE.Group();wrap.rotation.z=.5;beams=new THREE.Group();
+  for(const s of[1,-1]){const g=new THREE.ConeGeometry(.35,4,24,1,true);g.translate(0,-2,0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:o.mag?0xd29cff:0x9fc8ff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));if(s<0)m.rotation.x=Math.PI;beams.add(m)}
+  wrap.add(beams);obj.add(wrap)}
+ if(giant){coreMat=new THREE.SpriteMaterial({map:dotTex,color:0xffffff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true});core=new THREE.Sprite(coreMat);core.scale.set(.6,.6,1);core.visible=false;obj.add(core)}
+}
+// comet tail: points away from the glowing disk and grows as it gets closer
+function updTail(dt){if(!tailPts)return;const pos=tailPts.geometry.attributes.position.array,col=tailPts.geometry.attributes.color.array,n=pos.length/3;
+ const alive=obj.visible&&ev.ph===0;ev.ta=alive?Math.min(1,Math.max(0,(13-body.r)/6)):Math.max(0,(ev.ta||0)-dt*.8);const a=ev.ta;
+ const p=bodyPos(),d=p.clone().normalize(),tn=new THREE.Vector3(-d.z,0,d.x);const L=Math.min(5,9/Math.max(body.r,1))*a+.001;
+ if(coma)coma.material.opacity=a*.8;
+ for(let i=0;i<n;i++){const ion=i%2,u=(i*0.618034)%1,j=Math.sin(i*12.9898)*.5;
+  const q=p.clone().addScaledVector(d,u*L*(ion?1.25:.9)).addScaledVector(tn,ion?j*.06:-u*u*L*.35+j*.1);q.y+=j*.08*u*L;
+  pos[i*3]=q.x;pos[i*3+1]=q.y;pos[i*3+2]=q.z;const b=(1-u)*a;
+  if(ion){col[i*3]=.45*b;col[i*3+1]=.7*b;col[i*3+2]=b}else{col[i*3]=b;col[i*3+1]=.93*b;col[i*3+2]=.8*b}}
+ tailPts.geometry.attributes.position.needsUpdate=true;tailPts.geometry.attributes.color.needsUpdate=true}
+// gravitational-wave ripples
+function gwRings(t,sp,op){waves.forEach((w,i)=>{const a=(t*sp+i/3)%1;const R=1.5+a*14;w.scale.set(R,R,1);w.material.opacity=op*(1-a)})}
+// gas cloud or star cluster: a blob of particles sheared by the black hole
+function startCloud(kind){const cl=kind==='cluster',n=cl?2600:6000,r0=16,ph0=Math.PI*(0.8+Math.random()*.4);
+ const cols=cl?[bbRGB(3600),bbRGB(4500),bbRGB(5800),bbRGB(9000),bbRGB(15000)]:[[1,.35,.55],[.95,.3,.45],[.45,.6,1],[.8,.5,.9],[1,.55,.6]];
+ const g=()=>Math.random()+Math.random()+Math.random()-1.5;
+ for(let i=0;i<n&&D.length<MAXD;i++){const c=cols[(Math.random()*cols.length)|0].map(x=>x*(cl?.8+Math.random()*.4:.35+Math.random()*.35));
+  D.push({r:r0+g()*(cl?.9:2.2),phi:ph0+g()*(cl?.06:.16),y:g()*(cl?.7:1.4),yd:cl?.4:.15,vr:-(S.path==='d'?.9:.45)-Math.random()*.1,c})}}
+function stepMore(dt,o){
+ if(o.k==='solid'){
+  if(o.tail)updTail(dt);
+  if(whole){if(obj.visible)sinkWhole(obj,dt,objMat);objBall.rotation.y+=dt;return}
+  if(ev.ph===0){moveBody(dt);obj.position.copy(bodyPos());objBall.rotation.y+=dt;
+   const c=ev.cut,st=c*(o.tail?1.25:1.9);const s=1+5*Math.pow(Math.max(0,(st-body.r)/(st-c)),2);
+   if(body.r<st){stretchMesh(objBall,s);setStage('s_stretch')}else if(o.tail&&ev.ta>.2)setStage('s_coma');
+   if(body.r<c){ev.ph=1;obj.visible=false;shred(Math.round(700+2000*Math.min(1,o.vis/.3)),Math.min(1.1,c*.3),.3,o.deb,0,0);setStage('s_shred')}}
+  else{const n=updDebris(dt);diskU.boost.value=Math.min(o.vis*1.2,diskU.boost.value+dt*.15);if(n===0){setStage('s_gone');diskU.boost.value*=1-dt*.5}}
+  return}
+ if(o.k==='compact'){const nsK=o.beams||o.mag;
+  if(beams)beams.rotation.y+=dt*(o.mag?3:12);
+  if(objGlow&&o.mag&&obj.visible)objGlow.material.opacity=.75+.25*Math.sin(ev.t*23)*Math.sin(ev.t*7.1);
+  if(ev.ph===0&&obj.visible)gwRings(ev.t,.5+3/Math.max(body.r,1),.4);
+  if(whole){
+   if(obj.visible){sinkWhole(obj,dt*1.3,objMat);if(objGlow)objGlow.material.opacity=horizonFade();if(body.r>=P.sW*1.4)setStage('s_wave');if(!obj.visible)ev.mt=ev.t}
+   else{const tt=ev.t-(ev.mt||ev.t);gwRings(tt,.6,Math.max(0,.6-tt/6))}
+   return}
+  if(ev.ph===0){moveBody(dt*1.2);obj.position.copy(bodyPos());const c=ev.cut,st=c*1.4;const s=1+2*Math.pow(Math.max(0,(st-body.r)/(st-c)),2);
+   if(body.r<st){stretchMesh(objBall,s);setStage('s_stretch')}else setStage('s_wave');
+   if(body.r<c){ev.ph=1;ev.t1=ev.t;obj.visible=false;
+    shred(4000,Math.min(1.6,c*.3),.4,nsK?[[1,.55,.35],[.75,.85,1],[1,.85,.6],[1,1,1]]:[[.9,.95,1],[1,1,1],[.75,.85,1]],.35,1.4);setStage('s_shred');flash.material.color.set(nsK?0xffa070:0xdde8ff)}}
+  else{const n=updDebris(dt*1.4);const tt=ev.t-ev.t1;
+   if(tt>1.5){setStage(nsK?'s_kilo':'s_flare');const b=2.4*Math.min(1,(tt-1.5))*Math.exp(-Math.max(0,tt-2.5)/(nsK?3:4));diskU.boost.value=b;flash.material.opacity=Math.min(.75,b*.3)}
+   gwRings(tt,.6,Math.max(0,.5-tt/5));
+   if(n===0&&tt>5)setStage('s_gone')}
+  return}
+ if(o.k==='giant'){
+  if(ev.ph===0){moveBody(dt*.8);obj.position.copy(bodyPos());const c=ev.cut,st=c*1.35;const s=1+1.8*Math.pow(Math.max(0,(st-body.r)/(st-c)),2);
+   if(body.r<st){stretchMesh(objBall,s);setStage('s_stretch')}
+   if(body.r<c){ev.ph=1;ev.t1=ev.t;objBall.visible=false;objGlow.visible=false;if(core)core.visible=true;
+    shred(7000,Math.min(2.6,c*.32),.8,[[1,.6,.35],[1,.72,.45],[.95,.45,.25],[1,.85,.6]],.45,1.1);setStage('s_shred');body.vr=Math.min(body.vr,-1.1)}}
+  else{const n=updDebris(dt*1.3);const tt=ev.t-ev.t1;
+   if(obj.visible){sinkWhole(obj,dt,coreMat);if(obj.visible&&body.r>=P.sW*1.4&&tt>1.2)setStage('s_core')}
+   if(tt>3){const b=2*Math.min(1,(tt-3)/2)*Math.exp(-Math.max(0,tt-5)/9);diskU.boost.value=b;flash.material.opacity=Math.min(.5,b*.18);if(!obj.visible&&tt>4)setStage('s_flare')}
+   if(n===0&&tt>8&&!obj.visible)setStage('s_gone')}
+  return}
+ // cloud or cluster
+ const n=updDebris(dt);let inner=0;for(const q of D)if(!q.dead&&!q.out&&q.r<4)inner++;
+ const near=D.some(q=>!q.dead&&!q.out&&q.r<9);
+ if(o.k==='cloud'){diskU.boost.value=Math.min(1.3,inner/2200);setStage(inner>60?'s_feed':near?'s_stretch':'s_fall')}
+ else{for(const q of D){if(q.dead||q.out||q.done||q.r>=6)continue;if(Math.random()<dt*.25){q.done=1;
+    if(Math.random()<.12){const a=q.phi,v=1.8+Math.random()*1.2;Object.assign(q,{out:1,x:q.r*Math.cos(a),z:q.r*Math.sin(a),vx:-Math.sin(a)*v+Math.cos(a)*v*.5,vz:Math.cos(a)*v+Math.sin(a)*v*.5,vy:(Math.random()-.5)*.5,life:10,c:[.85,.92,1]});ev.fl=1}
+    else if(Math.random()<.04)ev.pulse=1.2}}
+  ev.pulse=Math.max(0,(ev.pulse||0)-dt*.8);diskU.boost.value=Math.min(1.5,inner/3000+ev.pulse);flash.material.opacity=ev.pulse*.15;
+  setStage(ev.pulse>.3?'s_flare':ev.fl?'s_fling':near?'s_stretch':'s_fall')}
+ if(n===0&&ev.t>3)setStage('s_gone')}
+
 // events
 let ev=null,camDist=14,easing=false;
 function clearAll(){ev=null;mode='idle';whole=false;D=[];dGeo.setDrawRange(0,0);planet.visible=false;star.visible=false;G=null;gal.visible=false;coreGlow.visible=false;
   diskU.boost.value=0;flash.material.opacity=0;jets.forEach(j=>j.material.uniforms.o.value=0);waves.forEach(w=>w.material.opacity=0);
   planet.scale.set(1,1,1);starBall.scale.set(1,1,1);planetMat.color.setRGB(1,1,1);starMat.color.setRGB(1,1,1);starGlow.material.opacity=1;
-  camDist=14;easing=true;setStage('');['b-planet','b-star','b-gal'].forEach(i=>$(i).setAttribute('aria-pressed','false'));applyLang()}
-function start(kind){clearAll();mode=kind;easing=true;ev={kind,t:0,ph:0};$({planet:'b-planet',star:'b-star',gal:'b-gal'}[kind]).setAttribute('aria-pressed','true');
+  obj.visible=false;if(tailPts){scene.remove(tailPts);tailPts=null}flash.material.color.set(0xffffff);
+  camDist=14;easing=true;setStage('');document.querySelectorAll('.acts button,.more button').forEach(b=>b.setAttribute('aria-pressed','false'));applyLang()}
+function start(kind){clearAll();mode=kind;easing=true;ev={kind,t:0,ph:0};$(kind==='gal'?'b-gal':'b-'+kind).setAttribute('aria-pressed','true');
   const dr=S.path==='d';
   if(kind==='planet'){whole=P.planW<=P.hW*1.05;ev.cut=Math.min(Math.max(P.planW,P.sW*1.15),6.5);Object.assign(body,{r:15,phi:Math.PI*0.9,vr:dr?-1.6:-0.9,y:1.2});planet.visible=true;camDist=14;setStage('s_fall')}
   if(kind==='star'){whole=P.starW<=P.hW*1.05;ev.cut=Math.min(Math.max(P.starW,P.sW*1.25),9);Object.assign(body,{r:22,phi:Math.PI*1.1,vr:dr?-1.8:-1.2,y:2.5});star.visible=true;camDist=24;setStage('s_fall')}
   if(kind==='gal'){startGalaxy();camDist=95;setStage('s_fall')}
+  const o=OBJ[kind];
+  if(MORE.includes(kind)){
+   if(o.k==='solid'||o.k==='compact'||o.k==='giant'){buildObj(kind);obj.visible=true;const big=o.k==='giant';
+    whole=rtKm(o)<=P.horizonKm*1.05;ev.cut=Math.min(Math.max(rtKm(o)/P.kmW,P.sW*(big?1.4:1.15)),big?9:6.5);
+    Object.assign(body,{r:big?24:o.k==='compact'?13:15,phi:Math.PI*(0.8+Math.random()*.4),vr:dr?-1.6:-0.9,y:big?2.5:1.2});camDist=big?28:14;setStage('s_fall')}
+   else{startCloud(kind);camDist=24;setStage('s_fall')}}
   applyLang()}
+MORE.forEach(k=>$('b-'+k).addEventListener('click',()=>start(k)));
 $('b-planet').addEventListener('click',()=>start('planet'));
 $('b-star').addEventListener('click',()=>start('star'));
 $('b-gal').addEventListener('click',()=>start('gal'));
@@ -440,6 +603,7 @@ function sinkWhole(m,dt,mat){moveBody(dt);m.position.copy(bodyPos());const f=hor
   if(body.r<P.sW*1.4)setStage('s_fade');if(body.r<=P.hW*1.03){m.visible=false;ev.done=ev.done||ev.t;setStage('s_gone')}}
 function step(dt){
   if(!ev)return;ev.t+=dt;
+  if(MORE.includes(ev.kind)){stepMore(dt,OBJ[ev.kind]);return}
   if(ev.kind==='planet'){
     if(whole){if(planet.visible)sinkWhole(planet,dt,planetMat);planet.rotation.y+=dt;return}
     if(ev.ph===0){moveBody(dt);planet.position.copy(bodyPos());planet.rotation.y+=dt;
