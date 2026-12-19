@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make your own universe</title>
+<meta name="claude:search" content="A 3D universe builder: set how much matter (gravity) and dark energy there is, how many galaxies and stars, and watch the universe grow from the Big Bang to its fate, whether it freezes, crunches or rips apart. A second view builds a star system with one to three suns and up to twelve planets. Real Friedmann-equation maths, a growth chart and presets, in English and Telugu.">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03070b;--panel:#0a1319;--line:#1b2a33;--ink:#eef4f6;--mute:#9db0b8;--hot:#ff8a3d;--ice:#9fdcff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Sora,"Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px max(4vw,16px) 10px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0}
+.sub{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(3,7,11,.7)}
+.seg button{background:none;border:0;color:var(--mute);font:inherit;font-size:15px;padding:8px 14px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;border-top:1px solid var(--line)}
+.stage{display:flex;flex-direction:column;min-width:0}
+#view{position:relative;height:min(68vh,680px);min-height:360px;overflow:hidden;background:#000;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#vtog{position:absolute;right:14px;top:14px}
+.read{position:absolute;left:16px;top:14px;pointer-events:none;text-shadow:0 1px 6px #000}
+.read b{display:block;font-size:clamp(18px,2.4vw,24px);line-height:1.2}
+.read span{color:#d6e3e8;font-size:14px}
+#cap{position:absolute;left:16px;bottom:14px;font-size:14px;color:#d6e3e8;pointer-events:none;text-shadow:0 1px 6px #000}
+.bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+#play{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--hot);color:#1a0b02;font-size:18px;cursor:pointer}
+input[type=range]{width:100%;height:44px;background:none;accent-color:var(--hot);margin:0}
+aside{background:var(--panel);padding:18px 20px 24px;display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats div{background:#0f1c24;border-radius:12px;padding:10px 12px}
+.stats small{display:block;color:var(--mute);font-size:13px}
+.stats strong{font-size:22px;line-height:1.15}
+.stats .wide{grid-column:1/-1}
+#fate{font-size:15.5px;font-weight:600;line-height:1.4}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.pre button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.pre button[aria-pressed=true]{border-color:var(--hot);color:var(--hot)}
+h2{font-size:15px;margin:4px 0 0;color:var(--ice);font-weight:600}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.ctl output{color:var(--hot);font-variant-numeric:tabular-nums}
+.ctl p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.45}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.k{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.k button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--ice);background:none;color:var(--ice);cursor:pointer}
+.chart{padding:18px max(4vw,16px) 26px;border-top:1px solid var(--line)}
+.chart h3{margin:0 0 8px;font-size:18px}
+#ch{width:100%;height:240px;display:block}
+#ch text{font:13px Sora,"Noto Sans Telugu",sans-serif;fill:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0}#view{height:58vh}}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;margin:12px max(4vw,16px) 0;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;background:rgba(3,7,11,.7)}.back img{width:30px;height:30px}.back:hover{border-color:var(--ice)}
+</style>
+</head>
+<body>
+<a class="back" href="../"><img src="../logo.png" alt="">← Phisox</a>
+<header>
+  <div>
+    <h1 data-t="title">Make your own universe</h1>
+    <p class="sub" data-t="sub">Set the gravity, dark energy, galaxies and stars, then watch your universe grow from the Big Bang to its fate.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">English</button><button id="l-te" aria-pressed="false">తెలుగు</button></div>
+</header>
+<main>
+  <div class="stage">
+    <div id="view">
+      <div class="read"><b id="r-time"></b><span id="r-size"></span></div>
+      <div class="seg" id="vtog" role="group" aria-label="View"><button id="v-u" aria-pressed="true" data-t="v_u">Universe</button><button id="v-s" aria-pressed="false" data-t="v_s">Star system</button></div>
+      <div id="cap"></div>
+    </div>
+    <div class="bar"><button id="play" aria-label="Play">❚❚</button><input type="range" id="tl" min="0" max="1000" value="0" aria-label="Time"></div>
+  </div>
+  <aside>
+    <div class="stats">
+      <div><small data-t="age">Age today</small><strong id="s-age"></strong></div>
+      <div><small data-t="today">Today the expansion is</small><strong id="s-acc" style="font-size:17px"></strong></div>
+      <div class="wide"><small data-t="fate">Fate</small><div id="fate"></div></div>
+    </div>
+    <div><small style="color:var(--mute)" data-t="presets">Start from</small><div class="pre" id="pre"></div></div>
+    <h2 data-t="g_univ">Your universe</h2>
+    <div id="c-univ"></div>
+    <div class="k"><span id="shape"></span><button id="flat" data-t="mkflat">Make it flat</button></div>
+    <details><summary data-t="adv">More settings</summary><div id="c-adv" style="display:grid;gap:14px;margin-top:10px"></div></details>
+    <h2 data-t="g_sys">Your star system</h2>
+    <div><small style="color:var(--mute)" data-t="stype">Main sun</small><div class="pre" id="stp"><button data-s="red" data-t="t_red"></button><button data-s="sun" data-t="t_sun"></button><button data-s="blue" data-t="t_blue"></button></div></div>
+    <div id="c-sys"></div>
+    <p id="sysinfo" style="margin:0;font-size:14px;color:#cfe9d9;background:#0f2219;border-radius:10px;padding:10px 12px"></p>
+  </aside>
+</main>
+<section class="chart">
+  <h3 data-t="chart">Size of the universe over time</h3>
+  <svg id="ch" role="img" aria-label="Growth chart"></svg>
+  <p class="note" data-t="note">Computed live from the Friedmann equations of general relativity. Our universe uses the Planck 2018 values (H₀ 67.4, matter 0.315, dark energy 0.685).</p>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const T={
+en:{title:"Make your own universe",sub:"Set the gravity, dark energy, galaxies and stars, then watch your universe grow from the Big Bang to its fate.",
+age:"Age today",today:"Today the expansion is",fate:"Fate",presets:"Start from",g_univ:"Your universe",g_sys:"Your star system",adv:"More settings",mkflat:"Make it flat",
+v_u:"Universe",v_s:"Star system",chart:"Size of the universe over time",
+note:"Computed live from the Friedmann equations of general relativity. Our universe uses the Planck 2018 values (H₀ 67.4, matter 0.315, dark energy 0.685).",
+p_our:"Our universe",p_crunch:"Big Crunch",p_rip:"Big Rip",p_empty:"Empty universe",p_matter:"Matter only",p_ds:"Pure dark energy",
+gyr:"billion years",acc:"speeding up",dec:"slowing down",noage:"no beginning",
+flat:"Space is flat",closed:"Space is closed, like a sphere",open:"Space is open, like a saddle",
+f_freeze:"Expands faster and faster forever, until every other galaxy is out of sight and the universe goes cold (Big Freeze).",
+f_coast:"Keeps expanding forever, more and more slowly, and slowly goes cold.",
+f_crunch:"Expansion stops, the universe falls back on itself and ends in a Big Crunch {t} billion years from now.",
+f_rip:"Dark energy keeps growing and tears apart galaxies, stars and finally atoms in a Big Rip {t} billion years from now.",
+n_bounce:"No Big Bang: this universe was shrinking long ago, bounced and started to grow. ",
+n_eternal:"No Big Bang: it has been expanding from the infinite past. ",
+c_m:"Matter (gravity)",h_m:"Galaxies, gas and dark matter. More matter means more gravity pulling the expansion back.",
+c_l:"Dark energy",h_l:"Energy of empty space itself. Positive values push space apart faster and faster; negative values pull it together.",
+c_g:"Galaxies",h_g:"How many galaxies fill your universe. Like ours, they gather in clusters joined by long threads, the cosmic web. Ours has about 2 trillion.",
+c_s:"Stars in each galaxy",h_s:"Each dot stands for millions of stars, coloured by temperature: hot young stars blue, older cooler stars yellow and red. The Milky Way holds about 100 to 400 billion.",
+c_w:"Dark energy type (w)",h_w:"At −1 it is Einstein's cosmological constant and never changes. Below −1 it grows with time (phantom energy) and can rip everything apart.",
+c_r:"Radiation (light)",h_r:"Light and neutrinos. They ruled the hot young universe and are tiny today.",
+c_h:"Hubble constant",h_h:"How fast the universe expands today, in km/s per megaparsec. A faster rate means a younger universe.",
+c_suns:"Suns",h_suns:"One sun, or two or three suns circling their shared centre of gravity. Many stars in the sky have a partner.",
+c_pl:"Planets",h_pl:"Each planet follows an ellipse; closer planets go around faster, just as Kepler found. Hot rocky worlds sit close in, gas and ice giants further out.",
+k_help:"Curvature follows from the rest: when everything adds up to exactly 1, space is flat.",
+since:"{t} billion years after the Big Bang",from:"{t} billion years from today",before:"{t} billion years before today",size:"Size ×{a} compared with today",
+xbang:"billion years after the Big Bang",xnow:"billion years from today",now:"Today",ours:"Our universe",yours:"Your universe",bang:"Big Bang",crunch:"Big Crunch",rip:"Big Rip",
+cap_u:"Drag to turn, pinch or scroll to zoom. Each cluster of dots is a galaxy.",cap_s:"A star system inside one of your galaxies. Orbits follow Kepler's laws; distances are squeezed to fit. Drag to turn.",stype:"Main sun",t_red:"Red dwarf",t_sun:"Like our Sun",t_blue:"Blue giant",
+hzinfo:"Green band: the habitable zone, {a} to {b} AU from the sun, where liquid water could exist. Planets in it: {n}.",hzyear:"A year there lasts {d}.",days:"Earth days",years:"Earth years"},
+te:{title:"మీ సొంత విశ్వం తయారుచేయండి",sub:"గురుత్వాకర్షణ, డార్క్ ఎనర్జీ, గెలాక్సీలు, నక్షత్రాలు ఎంచుకోండి. మీ విశ్వం బిగ్ బ్యాంగ్ నుండి దాని ముగింపు వరకు ఎలా పెరుగుతుందో చూడండి.",
+age:"ఈ రోజు వయస్సు",today:"ఈ రోజు విస్తరణ",fate:"భవిష్యత్తు",presets:"ఇక్కడి నుండి మొదలుపెట్టండి",g_univ:"మీ విశ్వం",g_sys:"మీ నక్షత్ర వ్యవస్థ",adv:"మరిన్ని సెట్టింగులు",mkflat:"సమతలం చేయండి",
+v_u:"విశ్వం",v_s:"నక్షత్ర వ్యవస్థ",chart:"కాలంతో పాటు విశ్వం పరిమాణం",
+note:"సాధారణ సాపేక్షత సిద్ధాంతంలోని ఫ్రీడ్‌మన్ సమీకరణాలతో అప్పటికప్పుడు లెక్కించబడుతుంది. మన విశ్వం Planck 2018 విలువలు వాడుతుంది (H₀ 67.4, పదార్థం 0.315, డార్క్ ఎనర్జీ 0.685).",
+p_our:"మన విశ్వం",p_crunch:"మహా సంకోచం",p_rip:"మహా చీలిక",p_empty:"ఖాళీ విశ్వం",p_matter:"పదార్థం మాత్రమే",p_ds:"కేవలం డార్క్ ఎనర్జీ",
+gyr:"బిలియన్ సంవత్సరాలు",acc:"వేగం పెరుగుతోంది",dec:"వేగం తగ్గుతోంది",noage:"ప్రారంభం లేదు",
+flat:"స్థలం సమతలంగా ఉంది",closed:"స్థలం గోళంలా మూసి ఉంది",open:"స్థలం జీను ఆకారంలో తెరిచి ఉంది",
+f_freeze:"ఎప్పటికీ మరింత వేగంగా విస్తరిస్తుంది. చివరికి మిగతా గెలాక్సీలన్నీ కనుమరుగై విశ్వం చల్లబడిపోతుంది (మహా శీతలం).",
+f_coast:"ఎప్పటికీ విస్తరిస్తూనే ఉంటుంది, కానీ మరింత నెమ్మదిగా. మెల్లగా చల్లబడిపోతుంది.",
+f_crunch:"విస్తరణ ఆగిపోయి, విశ్వం తనలోకి తానే కూలిపోతుంది. ఈ రోజు నుండి {t} బిలియన్ సంవత్సరాల్లో మహా సంకోచంతో ముగుస్తుంది.",
+f_rip:"డార్క్ ఎనర్జీ పెరుగుతూనే ఉండి గెలాక్సీలను, నక్షత్రాలను, చివరికి అణువులను కూడా చీల్చేస్తుంది. ఈ రోజు నుండి {t} బిలియన్ సంవత్సరాల్లో మహా చీలిక.",
+n_bounce:"బిగ్ బ్యాంగ్ లేదు: ఈ విశ్వం చాలా కాలం క్రితం కుంచించుకుపోతూ, తిరిగి ఎగిరి పెరగడం మొదలుపెట్టింది. ",
+n_eternal:"బిగ్ బ్యాంగ్ లేదు: ఇది అనంత గతం నుండి విస్తరిస్తూనే ఉంది. ",
+c_m:"పదార్థం (గురుత్వాకర్షణ)",h_m:"గెలాక్సీలు, వాయువు, డార్క్ మ్యాటర్ అన్నీ కలిపి. పదార్థం ఎక్కువైతే గురుత్వాకర్షణ విస్తరణను వెనక్కి లాగుతుంది.",
+c_l:"డార్క్ ఎనర్జీ",h_l:"ఖాళీ స్థలంలోనే దాగి ఉన్న శక్తి. ధనాత్మకమైతే స్థలాన్ని మరింత వేగంగా దూరం నెడుతుంది; ఋణాత్మకమైతే దగ్గరకు లాగుతుంది.",
+c_g:"గెలాక్సీలు",h_g:"మీ విశ్వంలో ఎన్ని గెలాక్సీలు ఉండాలి. మన విశ్వంలో లాగే అవి గుంపులుగా, పొడవైన దారాలతో కలిసి ఉంటాయి, దీన్ని కాస్మిక్ వెబ్ అంటారు. మన విశ్వంలో సుమారు 2 లక్షల కోట్లు ఉన్నాయి.",
+c_s:"ప్రతి గెలాక్సీలో నక్షత్రాలు",h_s:"ప్రతి చుక్క లక్షలాది నక్షత్రాలకు గుర్తు, ఉష్ణోగ్రత ప్రకారం రంగు: వేడిగా ఉండే కొత్త నక్షత్రాలు నీలం, పాతవి చల్లనివి పసుపు, ఎరుపు. మన పాలపుంతలో సుమారు 10,000 నుండి 40,000 కోట్ల నక్షత్రాలు ఉన్నాయి.",
+c_w:"డార్క్ ఎనర్జీ రకం (w)",h_w:"−1 వద్ద ఇది ఐన్‌స్టీన్ కాస్మలాజికల్ కాన్‌స్టెంట్, ఎప్పటికీ మారదు. −1 కంటే తక్కువైతే కాలంతో పెరిగి (ఫాంటమ్ ఎనర్జీ) అన్నింటినీ చీల్చగలదు.",
+c_r:"రేడియేషన్ (కాంతి)",h_r:"కాంతి, న్యూట్రినోలు. వేడిగా ఉన్న తొలి విశ్వాన్ని ఇవే నడిపించాయి; ఈ రోజు చాలా తక్కువ.",
+c_h:"హబుల్ స్థిరాంకం",h_h:"ఈ రోజు విశ్వం విస్తరిస్తున్న వేగం (కి.మీ/సె ప్రతి మెగాపార్సెక్). వేగం ఎక్కువైతే విశ్వం వయస్సు తక్కువ.",
+c_suns:"సూర్యులు",h_suns:"ఒక సూర్యుడు, లేదా ఉమ్మడి గురుత్వ కేంద్రం చుట్టూ తిరిగే రెండు, మూడు సూర్యులు. ఆకాశంలో చాలా నక్షత్రాలకు జంట ఉంటుంది.",
+c_pl:"గ్రహాలు",h_pl:"ప్రతి గ్రహం దీర్ఘవృత్తాకార కక్ష్యలో తిరుగుతుంది; దగ్గరి గ్రహాలు వేగంగా తిరుగుతాయి, కెప్లర్ కనుగొన్నట్లే. వేడి రాతి గ్రహాలు దగ్గరగా, వాయు, మంచు దిగ్గజాలు దూరంగా ఉంటాయి.",
+k_help:"వక్రత మిగతా వాటి నుండే వస్తుంది: అన్నీ కలిపి సరిగ్గా 1 అయితే స్థలం సమతలం.",
+since:"బిగ్ బ్యాంగ్ తర్వాత {t} బిలియన్ సంవత్సరాలు",from:"ఈ రోజు నుండి {t} బిలియన్ సంవత్సరాల తర్వాత",before:"ఈ రోజుకు {t} బిలియన్ సంవత్సరాల ముందు",size:"ఈ రోజుతో పోలిస్తే పరిమాణం ×{a}",
+xbang:"బిగ్ బ్యాంగ్ తర్వాత బిలియన్ సంవత్సరాలు",xnow:"ఈ రోజు నుండి బిలియన్ సంవత్సరాలు",now:"ఈ రోజు",ours:"మన విశ్వం",yours:"మీ విశ్వం",bang:"బిగ్ బ్యాంగ్",crunch:"మహా సంకోచం",rip:"మహా చీలిక",
+cap_u:"తిప్పడానికి లాగండి, జూమ్ చేయడానికి పించ్ లేదా స్క్రోల్ చేయండి. ప్రతి చుక్కల గుంపు ఒక గెలాక్సీ.",cap_s:"మీ గెలాక్సీల్లో ఒకదానిలోని నక్షత్ర వ్యవస్థ. కక్ష్యలు కెప్లర్ నియమాలను పాటిస్తాయి; సరిపోయేలా దూరాలు కుదించబడ్డాయి. తిప్పడానికి లాగండి.",stype:"ప్రధాన సూర్యుడు",t_red:"ఎర్ర మరుగుజ్జు",t_sun:"మన సూర్యుని లాంటిది",t_blue:"నీలి మహానక్షత్రం",
+hzinfo:"ఆకుపచ్చ పట్టీ: జీవానుకూల మండలం, సూర్యుని నుండి {a} నుండి {b} AU దూరం, ఇక్కడ ద్రవ రూపంలో నీరు ఉండగలదు. ఇందులో గ్రహాలు: {n}.",hzyear:"అక్కడ ఒక సంవత్సరం {d}.",days:"భూమి రోజులు",years:"భూమి సంవత్సరాలు"}};
+const PRE={our:{m:.315,l:.685,w:-1,r:.00009,h:67.4},crunch:{m:3,l:0,w:-1,r:.00009,h:70},rip:{m:.3,l:.7,w:-1.5,r:.00009,h:70},empty:{m:0,l:0,w:-1,r:0,h:70},matter:{m:1,l:0,w:-1,r:0,h:70},ds:{m:0,l:1,w:-1,r:0,h:70}};
+const CT={univ:[['m',0,3,.005],['l',-1,3,.005],['g',20,400,10],['s',40,500,10]],adv:[['w',-2,-.34,.01],['r',0,.3,.00001],['h',40,100,.1]],sys:[['suns',1,3,1],['pl',0,12,1]]};
+let S={...PRE.our,g:160,s:220,suns:1,pl:8,stype:'sun',lang:'en',view:'u',pre:'our'};
+try{const sv=JSON.parse(localStorage.getItem('uni-state')||'null');if(sv)S={...S,...sv}}catch(e){}
+try{if(!localStorage.getItem('uni-state')){const px=JSON.parse(localStorage.getItem('phisox')||'null');if(px&&px.lang==='te')S.lang='te'}}catch(e){}
+const tr=k=>T[S.lang][k]??T.en[k]??'';
+const fmt=(k,v)=>k==='r'?(v<.001?v.toExponential(1):v.toFixed(3)):k==='h'?v.toFixed(1):k==='g'||k==='s'||k==='suns'||k==='pl'?String(v):v.toFixed(k==='w'?2:3);
+const nf=x=>x>=100?Math.round(x).toString():x.toFixed(1);
+
+//SIM
+function sim(p){
+ const H=p.h*1.0227e-3,e=-3*(1+p.w);
+ const acc=a=>-H*H/2*(2*p.r*a**-3+p.m*a**-2+(1+3*p.w)*p.l*a**(e+1));
+ const run=(dir,lim)=>{let a=1,v=H,t=0,end='limit';const out=[[0,1]];
+  for(let i=0;i<400000;i++){
+   const g=Math.abs(acc(a));
+   const dt=Math.min(0.003*Math.min(a/Math.max(Math.abs(v),1e-12),Math.sqrt(a/Math.max(g,1e-18))),0.25);
+   const h=dt*dir;
+   const k1v=acc(a),a2=a+h/2*v;if(a2<=0){end='zero';break}
+   const k2a=v+h/2*k1v,k2v=acc(a2),a3=a+h/2*k2a;if(a3<=0){end='zero';break}
+   const k3a=v+h/2*k2v,k3v=acc(a3),a4=a+h*k3a;if(a4<=0){end='zero';break}
+   const k4a=v+h*k3v,k4v=acc(a4);
+   const na=a+h/6*(v+2*k2a+2*k3a+k4a),nv=v+h/6*(k1v+2*k2v+2*k3v+k4v);
+   if(na<=0){end='zero';break}
+   const bounce=dir<0&&nv<=0;
+   a=na;v=nv;t+=h;out.push([t,a]);
+   if(bounce){end='bounce';break}
+   if(a<1e-4){end='zero';break}
+   if(a>1e10){end='huge';break}
+   if(Math.abs(t)>lim)break}
+  return{out,end,a,v,t}};
+ const b=run(-1,400),f=run(1,500);
+ let kind='bang',age=null;
+ if(b.end==='zero'&&b.v/b.a>8*H)age=-b.t+b.a/Math.max(b.v,1e-12);
+ else kind=b.end==='bounce'?'bounce':'eternal';
+ let fate,tf=null;
+ if(f.end==='zero'){fate='crunch';tf=f.t}
+ else if(f.end==='huge'&&p.w<-1&&p.l>0){fate='rip';tf=f.t}
+ else fate=acc(f.a)>0?'freeze':'coast';
+ const pts=b.out.slice(1).reverse().concat(f.out);
+ const q0=p.r+p.m/2+(1+3*p.w)*p.l/2;
+ return{pts,kind,age,fate,tf,acc0:q0<0,k:1-p.m-p.l-p.r};
+}
+//ENDSIM
+function aAt(pts,t){let lo=0,hi=pts.length-1;if(t<=pts[0][0])return pts[0][1];if(t>=pts[hi][0])return pts[hi][1];
+ while(hi-lo>1){const m=(lo+hi)>>1;if(pts[m][0]<t)lo=m;else hi=m}const A=pts[lo],B=pts[hi];return A[1]+(B[1]-A[1])*(t-A[0])/(B[0]-A[0])}
+
+let R=null,REF=sim(PRE.our),x0=0,x1=1,tau=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,hold=0;
+function windowFor(r){
+ if(r.kind==='bang'){const s=-r.age;let e=r.tf!=null?r.tf:Math.max(30,1.2*r.age);if(r.tf!=null&&r.tf>200)e=200;return[s,e]}
+ const first=r.pts[0][0];return[Math.max(first,-60),r.tf!=null?Math.min(r.tf,200):60]}
+
+// controls
+function ctlHTML(list){return list.map(([k,mn,mx,st])=>`<div class="ctl"><label for="c-${k}"><span data-t="c_${k}"></span><output id="o-${k}"></output></label><input type="range" id="c-${k}" min="${mn}" max="${mx}" step="${st}"><p data-t="h_${k}"></p></div>`).join('')}
+$('c-univ').innerHTML=ctlHTML(CT.univ);$('c-adv').innerHTML=ctlHTML(CT.adv);$('c-sys').innerHTML=ctlHTML(CT.sys);
+$('c-univ').style.cssText=$('c-sys').style.cssText='display:grid;gap:14px';
+$('pre').innerHTML=Object.keys(PRE).map(k=>`<button data-p="${k}" data-t="p_${k}"></button>`).join('');
+function save(){try{localStorage.setItem('uni-state',JSON.stringify(S))}catch(e){}}
+function syncCtl(){for(const g of Object.values(CT))for(const [k] of g){$('c-'+k).value=S[k];$('o-'+k).textContent=fmt(k,S[k])}
+ document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.pre));
+ document.querySelectorAll('#stp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.stype))}
+$('stp').addEventListener('click',e=>{const k=e.target.dataset.s;if(!k)return;S.stype=k;syncCtl();buildSystem();save()});
+const PHYS=['m','l','w','r','h'];
+for(const g of Object.values(CT))for(const [k] of g){$('c-'+k).addEventListener('input',e=>{S[k]=+e.target.value;$('o-'+k).textContent=fmt(k,S[k]);
+  if(PHYS.includes(k)){S.pre='';recompute(false)}else if(k==='g'||k==='s')buildGalaxies();else buildSystem();
+  document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.pre));save()})}
+$('pre').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;Object.assign(S,PRE[k]);S.pre=k;syncCtl();recompute(true);save()});
+$('flat').addEventListener('click',()=>{S.l=Math.max(-1,Math.min(3,+(1-S.m-S.r).toFixed(3)));S.pre='';syncCtl();recompute(false);save()});
+
+function applyLang(){document.documentElement.lang=S.lang;
+ document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=tr(e.dataset.t)});
+ $('l-en').setAttribute('aria-pressed',S.lang==='en');$('l-te').setAttribute('aria-pressed',S.lang==='te');
+ $('v-u').setAttribute('aria-pressed',S.view==='u');$('v-s').setAttribute('aria-pressed',S.view==='s');
+ $('cap').textContent=tr(S.view==='u'?'cap_u':'cap_s');
+ stats();drawChart();readout();sysText()}
+function setLang(l){S.lang=l;save();applyLang()}
+$('l-en').addEventListener('click',()=>setLang('en'));$('l-te').addEventListener('click',()=>setLang('te'));
+
+function stats(){if(!R)return;
+ $('s-age').textContent=R.kind==='bang'?nf(R.age)+' '+tr('gyr'):tr('noage');
+ $('s-acc').textContent=tr(R.acc0?'acc':'dec');
+ const pre=R.kind==='bounce'?tr('n_bounce'):R.kind==='eternal'?tr('n_eternal'):'';
+ $('fate').textContent=pre+tr('f_'+R.fate).replace('{t}',R.tf!=null?nf(R.tf):'');
+ const k=R.k;$('shape').textContent=(Math.abs(k)<0.005?tr('flat'):k<0?tr('closed'):tr('open'))+` (Ωk ${k.toFixed(3)})`;
+ $('shape').title=tr('k_help')}
+function recompute(restart){R=sim(S);[x0,x1]=windowFor(R);if(restart||tau<x0||tau>x1)tau=x0;hold=0;stats();drawChart();readout()}
+
+// chart
+const svg=$('ch'),NS='http://www.w3.org/2000/svg';let cur=null,ymaxC=1,sx=null;
+function drawChart(){if(!R)return;const W=svg.clientWidth||600,Hh=240,L=44,Rm=16,Tp=14,B=40;
+ const bang=R.kind==='bang',off=bang?R.age:0;
+ let ym=1.5;for(const [t,a] of R.pts)if(t>=x0&&t<=x1&&a>ym)ym=a;ym=Math.min(Math.max(ym*1.05,1.5),5);ymaxC=ym;
+ sx=t=>L+(t-x0)/(x1-x0)*(W-L-Rm);const sy=a=>Tp+(1-Math.min(a,ym)/ym)*(Hh-Tp-B);
+ const path=(pts,shift)=>{let d='',last=-1e9;for(const [t0,a] of pts){const t=t0+shift;if(t<x0||t>x1)continue;const X=sx(t);if(X-last<1.2)continue;last=X;d+=(d?'L':'M')+X.toFixed(1)+','+sy(a).toFixed(1)}return d};
+ const span=x1-x0,step=[1,2,5,10,20,50,100].find(s=>span/s<=7)||100;
+ let g='';for(let v=Math.ceil((x0+off)/step)*step;v<=x1+off;v+=step){const X=sx(v-off);g+=`<line x1="${X}" x2="${X}" y1="${Tp}" y2="${Hh-B}" stroke="#1b2a33"/><text x="${X}" y="${Hh-B+18}" text-anchor="middle">${v}</text>`}
+ for(let a=0;a<=ym;a+=ym>3?1:.5){const Y=sy(a);g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y}" y2="${Y}" stroke="#1b2a33"/><text x="${L-8}" y="${Y+4}" text-anchor="end">${a}</text>`}
+ const refShift=bang?(REF.age-R.age):0;
+ g+=`<path d="${path(REF.pts,refShift)}" fill="none" stroke="#9fdcff" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>`;
+ g+=`<path d="${path(R.pts,0)}" fill="none" stroke="#ff8a3d" stroke-width="3"/>`;
+ const nx=sx(0);g+=`<line x1="${nx}" x2="${nx}" y1="${Tp}" y2="${Hh-B}" stroke="#eef4f6" stroke-dasharray="2 4"/><text x="${nx+6}" y="${Tp+14}" style="fill:#eef4f6">${tr('now')}</text>`;
+ if(R.tf!=null&&R.tf<=x1){const fx=sx(R.tf);g+=`<text x="${fx-6}" y="${Tp+14}" text-anchor="end" fill="#ff8a3d" style="fill:#ff8a3d">${tr(R.fate)}</text>`}
+ if(bang)g+=`<text x="${L+4}" y="${Hh-B-8}" style="fill:#ff8a3d">${tr('bang')}</text>`;
+ g+=`<text x="${L}" y="${Hh-6}">${tr(bang?'xbang':'xnow')}</text>`;
+ const lx=Math.max(L+60,W-Rm-150);g+=`<text x="${lx}" y="${Hh-6}" style="fill:#ff8a3d">— ${tr('yours')}</text><text x="${lx+ (S.lang==='te'?90:110)}" y="${Hh-6}" style="fill:#9fdcff">- - ${tr('ours')}</text>`;
+ g+=`<line id="cur" x1="0" x2="0" y1="${Tp}" y2="${Hh-B}" stroke="#ff8a3d" stroke-width="2"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=g;cur=svg.querySelector('#cur');moveCur()}
+function moveCur(){if(cur&&sx){const X=sx(tau);cur.setAttribute('x1',X);cur.setAttribute('x2',X)}}
+const roC=new ResizeObserver(drawChart);roC.observe(svg);
+
+function readout(){if(!R)return;const a=aAt(R.pts,tau);
+ $('r-time').textContent=R.kind==='bang'?tr('since').replace('{t}',nf(Math.max(0,tau+R.age))):tau>=0?tr('from').replace('{t}',nf(tau)):tr('before').replace('{t}',nf(-tau));
+ $('r-size').textContent=tr('size').replace('{a}',a<0.01?a.toExponential(1):a<10?a.toFixed(2):a<1e4?Math.round(a).toString():a.toExponential(1));
+ $('tl').value=Math.round((tau-x0)/(x1-x0)*1000);moveCur()}
+$('tl').addEventListener('input',e=>{tau=x0+(+e.target.value/1000)*(x1-x0);hold=0;readout()});
+function setPlay(p){playing=p;$('play').textContent=p?'❚❚':'▶';$('play').setAttribute('aria-label',p?'Pause':'Play')}
+$('play').addEventListener('click',()=>{if(!playing&&tau>=x1-1e-6)tau=x0;setPlay(!playing)});
+setPlay(playing);
+
+function setView(v){S.view=v;save();applyLang();controls.enabled=v==='u';controls2.enabled=v==='s'}
+$('v-u').addEventListener('click',()=>setView('u'));$('v-s').addEventListener('click',()=>setView('s'));
+
+// 3D
+function bbRGB(K){const t=K/100;
+ const r=t<=66?1:Math.min(1,1.2929*Math.pow(t-60,-0.1332));
+ const g=t<=66?Math.min(1,Math.max(0,0.3901*Math.log(t)-0.6318)):Math.min(1,1.1299*Math.pow(t-60,-0.0755));
+ const b=t>=66?1:t<=19?0:Math.min(1,Math.max(0,0.5432*Math.log(t-10)-1.1963));return[r,g,b]}
+function sysText(){const I=window.SYSI&&window.SYSI();if(!I)return;const {hzIn,hzOut,nh,hzP}=I;
+ const yr=hzP==null?'':' '+tr('hzyear').replace('{d}',hzP<2?Math.round(hzP*365.25)+' '+tr('days'):hzP.toFixed(1)+' '+tr('years'));
+ $('sysinfo').textContent=tr('hzinfo').replace('{a}',hzIn<10?hzIn.toFixed(2):hzIn.toFixed(0)).replace('{b}',hzOut<10?hzOut.toFixed(2):hzOut.toFixed(0)).replace('{n}',nh)+yr}
+let controls={enabled:true},controls2={enabled:false},buildGalaxies=()=>{},buildSystem=()=>{};
+const view=$('view');
+if(window.THREE){
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(renderer.domElement);
+const pr=renderer.getPixelRatio();
+function dotTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+function glowTex(a,b){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,a);gr.addColorStop(.25,b);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+const DT=dotTex();
+// universe scene
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x02050a);
+const cam=new THREE.PerspectiveCamera(55,1,.1,20000);cam.position.set(0,35,120);
+controls=new THREE.OrbitControls(cam,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5;controls.maxDistance=800;controls.autoRotate=true;controls.autoRotateSpeed=.3;
+const gU={scale:{value:40},heat:{value:0},gs:{value:1},px:{value:pr}};
+const gMat=new THREE.ShaderMaterial({uniforms:{...gU,tex:{value:DT}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute vec3 center;attribute vec3 col;attribute float sz;uniform float scale;uniform float heat;uniform float gs;uniform float px;varying vec3 vC;
+ void main(){vec3 p=center*scale+position*gs;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+ gl_PointSize=clamp(sz*px*220./-mv.z,1.,40.);vC=mix(col,vec3(1.,.78,.5)*1.4,heat);}`,
+ fragmentShader:`uniform sampler2D tex;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.)*texture2D(tex,gl_PointCoord);}`});
+let gPts=null;
+buildGalaxies=function(){
+ if(gPts){scene.remove(gPts);gPts.geometry.dispose()}
+ let ng=S.g,ns=S.s;const N=ng*ns;
+ const pos=new Float32Array(N*3),cen=new Float32Array(N*3),col=new Float32Array(N*3),sz=new Float32Array(N);
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ let i=0;const CL=[];for(let k=0;k<12;k++){let x,y,z;do{x=rnd()*2-1;y=rnd()*2-1;z=rnd()*2-1}while(x*x+y*y+z*z>.75);CL.push([x,y,z])}
+ for(let gi=0;gi<ng;gi++){
+  let cx,cy,cz;const gs3=()=>(rnd()+rnd()+rnd()-1.5);const u=rnd();
+  if(u<.55){const c=CL[(rnd()*CL.length)|0];cx=c[0]+gs3()*.09;cy=c[1]+gs3()*.09;cz=c[2]+gs3()*.09}
+  else if(u<.88){const A=CL[(rnd()*CL.length)|0],B=CL[(rnd()*CL.length)|0],f=rnd();cx=A[0]+(B[0]-A[0])*f+gs3()*.035;cy=A[1]+(B[1]-A[1])*f+gs3()*.035;cz=A[2]+(B[2]-A[2])*f+gs3()*.035}
+  else{do{cx=rnd()*2-1;cy=rnd()*2-1;cz=rnd()*2-1}while(cx*cx+cy*cy+cz*cz>1)}
+  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd()*6.3,rnd()*6.3,0));
+  const type=rnd(),gsz=.5+rnd()*.9,ell=type<.3;
+  const tint=rnd();
+  for(let si=0;si<ns;si++,i++){
+   let v;const r=Math.min(1,-Math.log(1-rnd()*.95)*.33)*gsz;
+   if(ell){const u=rnd()*2-1,t=rnd()*6.283,s=Math.sqrt(1-u*u);v=new THREE.Vector3(r*s*Math.cos(t),r*u*.7,r*s*Math.sin(t))}
+   else{const arm=si%2,th=arm*Math.PI+r/gsz*4.2+(rnd()-.5)*.8;v=new THREE.Vector3(r*Math.cos(th),(rnd()-.5)*.06,r*Math.sin(th))}
+   v.applyQuaternion(q);pos[i*3]=v.x;pos[i*3+1]=v.y;pos[i*3+2]=v.z;cen[i*3]=cx;cen[i*3+1]=cy;cen[i*3+2]=cz;
+   const k=rnd(),b=.45+rnd()*.55,core=r<.12*gsz;
+   const K=core?4200+rnd()*900:ell?3700+rnd()*1500:k<.45?9000+rnd()*16000:k<.85?5200+rnd()*1600:3400+rnd()*900;const c=bbRGB(K);
+   col[i*3]=c[0]*b;col[i*3+1]=c[1]*b;col[i*3+2]=c[2]*b;sz[i]=core?1.4:.55+rnd()*.5;}
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('center',new THREE.BufferAttribute(cen,3));g.setAttribute('col',new THREE.BufferAttribute(col,3));g.setAttribute('sz',new THREE.BufferAttribute(sz,1));
+ gPts=new THREE.Points(g,gMat);gPts.frustumCulled=false;scene.add(gPts)};
+const fire=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,250,235,1)','rgba(255,170,80,.6)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));
+scene.add(fire);
+// star system scene
+const scene2=new THREE.Scene();scene2.background=new THREE.Color(0x02040a);
+const cam2=new THREE.PerspectiveCamera(50,1,.05,5000);cam2.position.set(0,15,34);
+controls2=new THREE.OrbitControls(cam2,renderer.domElement);controls2.enableDamping=true;controls2.enablePan=false;controls2.minDistance=3;controls2.maxDistance=90;controls2.enabled=false;
+{const n=3000,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,t=Math.random()*6.283,s=Math.sqrt(1-u*u);p[i*3]=900*s*Math.cos(t);p[i*3+1]=900*u;p[i*3+2]=900*s*Math.sin(t)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene2.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.6,sizeAttenuation:false,color:0xdfe8ff,map:DT,transparent:true,depthWrite:false})))}
+scene2.add(new THREE.AmbientLight(0x404858,.55));
+const sys=new THREE.Group();scene2.add(sys);let suns=[],plans=[];
+function planetTex(kind,seed){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
+ let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const P={rock:['#8a7d72','#6f645b','#a39587'],mars:['#b5532d','#8f3e22','#cf7a4c'],earth:['#1f5f9e','#3d8a4e','#e9eef2'],gas:['#d7b48a','#b98b5c','#efd9b8'],ice:['#7fd3e0','#5bb4cc','#a9e6ee'],lava:['#3a1e18','#ff6a2a','#5a2b20']}[kind];
+ g.fillStyle=P[0];g.fillRect(0,0,256,128);
+ if(kind==='gas'||kind==='ice'){for(let y=0;y<128;y+=4+r()*8){g.fillStyle=P[1+((r()*2)|0)];g.globalAlpha=.55;g.fillRect(0,y,256,3+r()*6)}g.globalAlpha=1}
+ else for(let i=0;i<90;i++){g.fillStyle=P[1+((r()*2)|0)];g.globalAlpha=.6;g.beginPath();g.ellipse(r()*256,r()*128,4+r()*22,3+r()*12,r()*3,0,7);g.fill()}
+ g.globalAlpha=1;if(kind==='earth'){g.fillStyle='rgba(255,255,255,.4)';for(let i=0;i<30;i++)g.fillRect(r()*256,r()*128,20+r()*40,2+r()*3)}
+ return new THREE.CanvasTexture(c)}
+const TYPES={red:{K:3300,M:.3,L:.015,R:.45},sun:{K:5800,M:1,L:1,R:1},blue:{K:15000,M:6,L:800,R:2.4}};
+let SYS=null;window.SYSI=()=>SYS&&SYS.info;
+function hexOf(c){return new THREE.Color(c[0],c[1],c[2])}
+buildSystem=function(){
+ while(sys.children.length)sys.remove(sys.children[0]);suns=[];plans=[];
+ const main=TYPES[S.stype]||TYPES.sun,comp=TYPES[S.stype==='red'?'red':'red'];
+ const list=[main,comp,comp].slice(0,S.suns);
+ const Mt=list.reduce((s,x)=>s+x.M,0),Lt=list.reduce((s,x)=>s+x.L,0);
+ const hz=Math.sqrt(Lt),hzIn=Math.sqrt(Lt/1.1),hzOut=Math.sqrt(Lt/0.53);
+ const vis=a=>6*Math.sqrt(a/hz);
+ // suns: a close pair orbits the shared centre of mass; a third circles the pair
+ const d=hz*0.05,d3=hz*0.2;
+ list.forEach((t,i)=>{const g=new THREE.Group();const R=0.55*Math.sqrt(t.R);const c=bbRGB(t.K);
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(R,40,28),new THREE.MeshBasicMaterial({color:hexOf(c.map(x=>Math.min(1,x*1.08)))})));
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,255,255,.9)',`rgba(${c.map(x=>Math.round(x*255)).join(',')},.55)`),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(R*8,R*8,1);g.add(sp);
+  g.add(new THREE.PointLight(hexOf(c),list.length===1?1.7:1.1,400));sys.add(g);suns.push(g)});
+ const hzR=new THREE.Mesh(new THREE.RingGeometry(vis(hzIn),vis(hzOut),160),new THREE.MeshBasicMaterial({color:0x3ccf7a,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
+ hzR.rotation.x=-Math.PI/2;sys.add(hzR);
+ const a0=hz*(S.suns===1?0.25:0.4);let nh=0,hzP=null;
+ for(let i=0;i<S.pl;i++){
+  const a=a0*Math.pow(1.5,i),x=a/hz,e=0.02+((i*37)%17)/100,w=(i*2.39)%6.283;
+  const k=x<.3?'lava':x<.55?'rock':x<.92?'mars':x<=1.4?'earth':x<2.6?'rock':x<10?'gas':'ice';
+  const sz={lava:.2,rock:.24,mars:.26,earth:.32,gas:1-(i%3)*.12,ice:.6}[k];
+  const pts=[];for(let j=0;j<=180;j++){const E=j/180*6.2832;const X=a*(Math.cos(E)-e),Y=a*Math.sqrt(1-e*e)*Math.sin(E);const r=Math.hypot(X,Y),nu=Math.atan2(Y,X)+w;pts.push(new THREE.Vector3(vis(r)*Math.cos(nu),0,vis(r)*Math.sin(nu)))}
+  sys.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x7d97a6,transparent:true,opacity:.4})));
+  const m=new THREE.Mesh(new THREE.SphereGeometry(sz,36,24),new THREE.MeshStandardMaterial({map:planetTex(k,1000+i*77),roughness:.85,metalness:0,emissive:k==='lava'?0x401008:0x000000}));
+  if(k==='gas'&&i%2){const ring=new THREE.Mesh(new THREE.RingGeometry(sz*1.35,sz*2.2,64),new THREE.MeshBasicMaterial({color:0xd9c39a,transparent:true,opacity:.55,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2.4;m.add(ring)}
+  sys.add(m);const P=Math.sqrt(a*a*a/Mt);plans.push({m,a,e,w,P,ph:i*1.7});
+  if(x>=hzIn/hz&&x<=hzOut/hz){nh++;if(!hzP)hzP=P}}
+ const Phz=Math.sqrt(hz*hz*hz/Mt);
+ SYS={list,Mt,hz,d,d3,vis,yps:Phz/8,t:0,Pb:Math.sqrt(d*d*d/Math.max(.01,list.slice(0,2).reduce((s,x)=>s+x.M,0))),P3:Math.sqrt(d3*d3*d3/Mt)};
+ const far=plans.length?vis(plans[plans.length-1].a*(1+plans[plans.length-1].e)):8;
+ cam2.position.setLength(Math.max(16,far*1.5));
+ SYS.info={hzIn,hzOut,nh,hzP};sysText();
+};
+function kepler(Mn,e){let E=Mn;for(let k=0;k<6;k++)E-=(E-e*Math.sin(E)-Mn)/(1-e*Math.cos(E));return E}
+function stepSystem(dt){if(!SYS)return;SYS.t+=dt*SYS.yps;const t=SYS.t,L=SYS.list,v=SYS.vis;
+ if(L.length>=2){const m1=L[0].M,m2=L[1].M,th=t/SYS.Pb*6.2832;const r1=SYS.d*m2/(m1+m2),r2=SYS.d*m1/(m1+m2);
+  let ox=0,oz=0;if(L.length===3){const t3=t/SYS.P3*6.2832,m3=L[2].M,mt=m1+m2+m3,R12=SYS.d3*m3/mt,R3=SYS.d3*(m1+m2)/mt;
+   ox=-R12*Math.cos(t3);oz=-R12*Math.sin(t3);suns[2].position.set(v(R3)*Math.cos(t3),0,v(R3)*Math.sin(t3))}
+  const sc=x=>x===0?0:Math.sign(x)*v(Math.abs(x));
+  suns[0].position.set(sc(ox+r1*Math.cos(th)),0,sc(oz+r1*Math.sin(th)));suns[1].position.set(sc(ox-r2*Math.cos(th)),0,sc(oz-r2*Math.sin(th)))}
+ for(const p of plans){const E=kepler(6.2832*t/p.P+p.ph,p.e);const X=p.a*(Math.cos(E)-p.e),Y=p.a*Math.sqrt(1-p.e*p.e)*Math.sin(E);
+  const r=v(Math.hypot(X,Y)),nu=Math.atan2(Y,X)+p.w;p.m.position.set(r*Math.cos(nu),0,r*Math.sin(nu));p.m.rotation.y+=dt*.8}}
+
+let W=1,H=1;
+function resize(){W=view.clientWidth;H=view.clientHeight;renderer.setSize(W,H,false);cam.aspect=cam2.aspect=W/H;cam.updateProjectionMatrix();cam2.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(view);resize();
+const clock=new THREE.Clock();let st=0;
+const bgC=new THREE.Color(),dark=new THREE.Color(0x02050a),hotC=new THREE.Color(0xff8a40);
+function frame(){
+ const dt=Math.min(clock.getDelta(),.05);st+=dt;
+ if(R){
+  if(playing){if(tau<x1){tau=Math.min(x1,tau+(x1-x0)*dt/16);readout()}else{hold+=dt;if(hold>1.6){tau=x0;hold=0;readout()}}}
+  const a=aAt(R.pts,tau);gU.scale.value=40*a;
+  const heat=Math.min(1,Math.max(0,.08/a-.06));gU.heat.value=heat;
+  gU.gs.value=R.fate==='rip'&&R.tf!=null?1+Math.max(0,tau-(R.tf-2))*6:1;
+  bgC.copy(dark).lerp(hotC,heat*.75);scene.background=bgC;
+  fire.material.opacity=heat;const fs=Math.max(4,60*a);fire.scale.set(fs,fs,1);
+ }
+ if(S.view==='u'){controls.update();renderer.render(scene,cam)}
+ else{
+  stepSystem(dt);
+  controls2.update();renderer.render(scene2,cam2)}
+ requestAnimationFrame(frame)}
+buildGalaxies();buildSystem();
+requestAnimationFrame(frame);
+}else{$('cap').textContent='3D could not load. Check the connection and reload.'}
+
+window.claude?.hot?.snapshot?.(()=>S);
+syncCtl();recompute(true);applyLang();controls.enabled=S.view==='u';controls2.enabled=S.view==='s';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black hole lab</title>
+<meta name="claude:search" content="A realistic 3D black hole you can spin around, with a disk whose colour and brightness follow real relativity, bent starlight and a dark shadow. Set the black hole's mass and spin, then drop in a planet, a star or a whole galaxy and see spaghettification, a tidal disruption flare or a galaxy merger with quasar jets. Live readouts of horizon size and tidal distances, in English and Telugu. A space science simulator for a virtual physics lab.">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04080c;--panel:#0b141a;--card:#101d25;--line:#1c2a33;--ink:#eef4f6;--mute:#9db0b8;--hot:#ff8a3d;--ice:#9fdcff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Sora,"Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px max(4vw,16px) 10px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
+.sub{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(4,8,12,.7)}
+.seg button{background:none;border:0;color:var(--mute);font:inherit;font-size:14.5px;padding:8px 13px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;border-top:1px solid var(--line)}
+.stage{display:flex;flex-direction:column;min-width:0}
+#view{position:relative;height:min(74vh,740px);min-height:380px;overflow:hidden;background:#000;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;left:0;top:0;font-size:13px;color:var(--ink);background:rgba(4,8,12,.6);padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+#stage{position:absolute;left:16px;top:16px;font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--hot);color:#1a0b02;opacity:0;transition:opacity .3s}
+#stage.on{opacity:1}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar label{display:flex;align-items:center;gap:10px;flex:1 1 220px;font-size:14px;color:var(--mute)}
+#pause{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--hot);color:#1a0b02;font-size:16px;cursor:pointer}
+input[type=range]{width:100%;height:40px;background:none;accent-color:var(--hot);margin:0}
+aside{background:var(--panel);padding:18px 20px 24px;display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--line)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button{font:inherit;font-size:15px;font-weight:600;min-height:52px;border-radius:12px;border:1px solid var(--line);background:#12202a;color:var(--ink);cursor:pointer;padding:8px 10px;text-align:left;display:flex;align-items:center;gap:10px}
+.acts button:hover{border-color:var(--ice)}
+.acts button[aria-pressed=true]{border-color:var(--hot);background:#2a160b}
+.acts .dot{flex:none;width:18px;height:18px;border-radius:50%}
+#reset{background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.ctl output{color:var(--hot);font-variant-numeric:tabular-nums;text-align:right}
+.ctl p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips button{font:inherit;font-size:13.5px;min-height:38px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--hot);color:var(--hot)}
+.ro{display:grid;gap:8px;margin:0;padding:12px 14px;background:var(--card);border-radius:12px}
+.ro div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.ro dt{color:var(--mute)}.ro dd{margin:0;font-weight:600;text-align:right}
+.card h2{font-size:20px;line-height:1.2;margin:0 0 8px}
+.card p{margin:0;color:#cfdce1;font-size:15.5px}
+h3{font-size:15px;margin:0;color:var(--ice);font-weight:600}
+.facts{display:grid;gap:10px;margin:0;padding:14px 0 0;list-style:none;border-top:1px solid var(--line)}
+.facts b{display:block;font-size:14px;color:var(--ice)}
+.facts span{font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0}#view{height:60vh}}
+@media(prefers-reduced-motion:reduce){.lbl,#stage{transition:none}}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;margin:12px max(4vw,16px) 0;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;background:rgba(3,7,11,.7)}.back img{width:30px;height:30px}.back:hover{border-color:var(--ice)}
+</style>
+</head>
+<body>
+<a class="back" href="../"><img src="../logo.png" alt="">← Phisox</a>
+<header>
+  <div>
+    <h1 data-t="title">Black hole lab</h1>
+    <p class="sub" data-t="sub">Drag to look around. Set the black hole, send something in and watch what gravity does.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">English</button><button id="l-te" aria-pressed="false">తెలుగు</button></div>
+</header>
+<main>
+  <div class="stage">
+    <div id="view">
+      <span class="lbl" id="lb-h" data-t="lbl_s">Shadow</span>
+      <span class="lbl" id="lb-d" data-t="lbl_d">Accretion disk</span>
+      <span class="lbl" id="lb-p" data-t="lbl_p">Photon ring</span>
+      <div id="stage"></div>
+    </div>
+    <div class="bar">
+      <button id="pause" aria-label="Pause">❚❚</button>
+      <label><span data-t="speed">Speed</span><input type="range" id="c-sp" min="0.25" max="3" step="0.05" value="1"><output id="o-sp">1×</output></label>
+      <div class="seg" role="group" aria-label="Path"><button id="p-sp" aria-pressed="true" data-t="path_s">Spiral in</button><button id="p-dr" aria-pressed="false" data-t="path_d">Fall straight in</button></div>
+    </div>
+  </div>
+  <aside>
+    <div class="acts">
+      <button id="b-planet" aria-pressed="false"><span class="dot" style="background:radial-gradient(circle at 35% 35%,#9fe0ff,#2b6fb0)"></span><span data-t="b_planet">Drop a planet</span></button>
+      <button id="b-star" aria-pressed="false"><span class="dot" style="background:radial-gradient(circle,#fff,#ffd36b)"></span><span data-t="b_star">Drop a star</span></button>
+      <button id="b-gal" aria-pressed="false"><span class="dot" style="background:radial-gradient(circle,#fff6dd,#7b8cff 60%,transparent 70%)"></span><span data-t="b_gal">Send a galaxy</span></button>
+      <button id="reset"><span data-t="b_reset">Reset</span></button>
+    </div>
+    <div class="card"><h2 id="c-title"></h2><p id="c-text"></p></div>
+    <h3 data-t="g_bh">Your black hole</h3>
+    <div class="ctl"><label for="c-m"><span data-t="c_m">Mass</span><output id="o-m"></output></label><input type="range" id="c-m" min="0.5" max="10.5" step="0.01">
+      <div class="chips" id="mp"><button data-m="1" data-t="m_st">Stellar, 10 suns</button><button data-m="6.633" data-t="m_sgr">Sagittarius A*</button><button data-m="9.813" data-t="m_m87">M87*</button></div></div>
+    <div class="ctl"><label for="c-a"><span data-t="c_a">Spin</span><output id="o-a"></output></label><input type="range" id="c-a" min="0" max="0.99" step="0.01"><p data-t="h_a">A faster spin lets gas orbit closer before it plunges, so the disk reaches deeper and burns hotter.</p></div>
+    <dl class="ro">
+      <div><dt data-t="r_h">Event horizon radius</dt><dd id="v-h"></dd></div>
+      <div><dt data-t="r_i">Disk inner edge</dt><dd id="v-i"></dd></div>
+      <div><dt data-t="r_t">Disk temperature</dt><dd id="v-t"></dd></div>
+      <div><dt data-t="r_p">A person is stretched apart at</dt><dd id="v-p"></dd></div>
+      <div><dt data-t="r_s">A star like the Sun</dt><dd id="v-s"></dd></div>
+    </dl>
+    <ul class="facts">
+      <li><b data-t="lbl_s">Shadow</b><span data-t="f_s">The dark circle is about 2.6 times wider than the event horizon itself, because light passing too close is captured.</span></li>
+      <li><b data-t="lbl_d">Accretion disk</b><span data-t="f_d">Gas moving at up to half the speed of light. The side coming toward you looks brighter and bluer; the side moving away looks dimmer and redder.</span></li>
+      <li><b data-t="lbl_p">Photon ring</b><span data-t="f_p">Light forced to circle the hole, which is why the far side of the disk appears to wrap over and under it.</span></li>
+    </ul>
+    <p class="note" data-t="note">Distances are drawn to scale with the black hole. Event speeds are sped up so you can see them.</p>
+  </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const T={
+en:{title:"Black hole lab",sub:"Drag to look around. Set the black hole, send something in and watch what gravity does.",b_planet:"Drop a planet",b_star:"Drop a star",b_gal:"Send a galaxy",b_reset:"Reset",
+lbl_s:"Shadow",lbl_d:"Accretion disk",lbl_p:"Photon ring",speed:"Speed",path_s:"Spiral in",path_d:"Fall straight in",
+g_bh:"Your black hole",c_m:"Mass",c_a:"Spin",h_a:"A faster spin lets gas orbit closer before it plunges, so the disk reaches deeper and burns hotter.",
+m_st:"Stellar, 10 suns",m_sgr:"Sagittarius A*",m_m87:"M87*",
+suns:"suns",mil:"million",bil:"billion",km:"km",au:"AU",
+r_h:"Event horizon radius",r_i:"Disk inner edge",r_t:"Disk temperature",r_p:"A person is stretched apart at",r_s:"A star like the Sun",
+inside:"inside the horizon, so you'd cross it unharmed",torn:"torn apart at {d}",whole:"swallowed whole",xh:"× horizon",about:"about",
+f_s:"The dark circle is about 2.6 times wider than the event horizon itself, because light passing too close is captured.",
+f_d:"Gas moving at up to half the speed of light. The side coming toward you looks brighter and bluer; the side moving away looks dimmer and redder.",
+f_p:"Light forced to circle the hole, which is why the far side of the disk appears to wrap over and under it.",
+note:"Distances are drawn to scale with the black hole. Event speeds are sped up so you can see them.",
+idle_t:"A spinning black hole",idle:"Nothing, not even light, escapes from inside the event horizon. Gas swirling around it heats up and glows, and the side moving toward you looks brighter. Light from behind the hole is bent around it, so you see the far side of the disk arching over the top.",
+planet_t:"A planet falls in",planet:"The pull on the near side is much stronger than on the far side, so the planet is stretched into a long thin noodle (spaghettification). The stream heats up, joins the disk and slips through the horizon, never to be seen again.",
+planetw_t:"A planet falls in whole",planetw:"This black hole is so big that its tides are gentle at the horizon. The planet crosses in one piece, slowly reddening and fading from view; it is only torn apart deep inside, where no one can see.",
+star_t:"A star is torn apart",star:"Before it reaches the horizon, tides rip the star into a stream. About half the gas is flung out into space and the rest falls back, making a flare that can outshine a whole galaxy for months. Astronomers call this a tidal disruption event.",
+starw_t:"A star is swallowed whole",starw:"Above about 100 million suns, a star like ours crosses the horizon before tides can tear it. There is no flare: the star simply reddens, dims and disappears.",
+gal_t:"A galaxy arrives",gal:"A galaxy is billions of times wider than a black hole, so it can't simply fall in. Instead the galaxies merge: gravity flings stars into long tidal tails, the two central black holes spiral together and merge with a burst of gravitational waves, and gas pouring in lights up a quasar with jets.",
+s_fall:"Falling in",s_stretch:"Stretching",s_shred:"Torn apart",s_flare:"Flare",s_gone:"Swallowed",s_fade:"Fading at the horizon",s_tails:"Tidal tails",s_merge:"Black holes merge",s_quasar:"Quasar with jets"},
+te:{title:"కృష్ణబిలం ల్యాబ్",sub:"చుట్టూ చూడటానికి లాగండి. కృష్ణబిలాన్ని సెట్ చేసి, ఏదైనా లోపలికి పంపి, గురుత్వాకర్షణ ఏం చేస్తుందో చూడండి.",b_planet:"గ్రహాన్ని పంపండి",b_star:"నక్షత్రాన్ని పంపండి",b_gal:"గెలాక్సీని పంపండి",b_reset:"రీసెట్",
+lbl_s:"నీడ",lbl_d:"అక్రీషన్ డిస్క్",lbl_p:"ఫోటాన్ రింగ్",speed:"వేగం",path_s:"సుడులు తిరుగుతూ",path_d:"నేరుగా పడటం",
+g_bh:"మీ కృష్ణబిలం",c_m:"ద్రవ్యరాశి",c_a:"భ్రమణం",h_a:"వేగంగా తిరిగే కృష్ణబిలం చుట్టూ వాయువు మరింత దగ్గరగా తిరగగలదు, అందుకే డిస్క్ లోతుకు చేరి మరింత వేడిగా మండుతుంది.",
+m_st:"నక్షత్ర స్థాయి, 10 సూర్యులు",m_sgr:"సజిటేరియస్ A*",m_m87:"M87*",
+suns:"సూర్యులు",mil:"మిలియన్",bil:"బిలియన్",km:"కి.మీ",au:"AU",
+r_h:"ఈవెంట్ హొరైజన్ వ్యాసార్ధం",r_i:"డిస్క్ లోపలి అంచు",r_t:"డిస్క్ ఉష్ణోగ్రత",r_p:"ఒక మనిషి సాగి చీలిపోయేది",r_s:"సూర్యుని లాంటి నక్షత్రం",
+inside:"హొరైజన్ లోపలే, కాబట్టి దాన్ని దాటేటప్పుడు ఏమీ కాదు",torn:"{d} వద్ద చీలిపోతుంది",whole:"మొత్తంగా మింగేయబడుతుంది",xh:"× హొరైజన్",about:"సుమారు",
+f_s:"నల్లని వృత్తం ఈవెంట్ హొరైజన్ కంటే సుమారు 2.6 రెట్లు వెడల్పు, ఎందుకంటే మరీ దగ్గరగా వెళ్లే కాంతి కూడా పట్టుబడిపోతుంది.",
+f_d:"కాంతి వేగంలో సగం వరకు వేగంతో తిరిగే వాయువు. మీ వైపు వస్తున్న భాగం ఎక్కువ ప్రకాశంగా, నీలంగా; దూరంగా వెళ్లే భాగం మసకగా, ఎర్రగా కనిపిస్తుంది.",
+f_p:"కృష్ణబిలం చుట్టూ తిరగవలసి వచ్చిన కాంతి. అందుకే డిస్క్ వెనుక భాగం దాని పైనా కిందా చుట్టుకున్నట్టు కనిపిస్తుంది.",
+note:"దూరాలు కృష్ణబిలంతో సరైన నిష్పత్తిలో గీయబడ్డాయి. కనిపించేలా సంఘటనల వేగం పెంచబడింది.",
+idle_t:"తిరుగుతున్న కృష్ణబిలం",idle:"ఈవెంట్ హొరైజన్ లోపలి నుండి కాంతి కూడా బయటకు రాలేదు. దాని చుట్టూ తిరిగే వాయువు వేడెక్కి మెరుస్తుంది, మీ వైపు వస్తున్న భాగం ఎక్కువ ప్రకాశంగా కనిపిస్తుంది. కృష్ణబిలం వెనుక నుండి వచ్చే కాంతి దాని చుట్టూ వంగుతుంది, అందుకే డిస్క్ వెనుక భాగం పైన వంపులా కనిపిస్తుంది.",
+planet_t:"ఒక గ్రహం లోపలికి పడుతోంది",planet:"దగ్గరి వైపు లాగుడు దూరపు వైపు కంటే చాలా ఎక్కువగా ఉండటం వల్ల గ్రహం పొడవైన సన్నని నూడుల్‌లా సాగిపోతుంది (స్పగెట్టిఫికేషన్). ఆ ధార వేడెక్కి, డిస్క్‌లో కలిసి, హొరైజన్ దాటి శాశ్వతంగా మాయమవుతుంది.",
+planetw_t:"గ్రహం మొత్తంగా లోపలికి పడుతోంది",planetw:"ఈ కృష్ణబిలం చాలా పెద్దది, అందుకే హొరైజన్ వద్ద టైడల్ బలాలు తక్కువ. గ్రహం ముక్కలు కాకుండా దాటుతుంది, మెల్లగా ఎర్రబడి కనుమరుగవుతుంది; ఎవరూ చూడలేని లోపలే అది చీలిపోతుంది.",
+star_t:"ఒక నక్షత్రం చీలిపోతోంది",star:"హొరైజన్ చేరక ముందే టైడల్ బలాలు నక్షత్రాన్ని పొడవైన ధారగా చీల్చేస్తాయి. దాదాపు సగం వాయువు అంతరిక్షంలోకి విసిరేయబడుతుంది, మిగిలినది తిరిగి పడి, నెలల తరబడి ఒక గెలాక్సీ మొత్తం కంటే ఎక్కువగా వెలిగే మంటను సృష్టిస్తుంది. దీన్ని టైడల్ డిస్రప్షన్ ఈవెంట్ అంటారు.",
+starw_t:"నక్షత్రం మొత్తంగా మింగేయబడుతోంది",starw:"సుమారు 10 కోట్ల సూర్యుల కంటే పెద్ద కృష్ణబిలంలో, మన సూర్యుని లాంటి నక్షత్రం చీలిపోక ముందే హొరైజన్ దాటుతుంది. మంట ఉండదు: నక్షత్రం ఎర్రబడి, మసకబారి, మాయమవుతుంది.",
+gal_t:"ఒక గెలాక్సీ వస్తోంది",gal:"గెలాక్సీ కృష్ణబిలం కంటే కోట్ల రెట్లు పెద్దది, కాబట్టి అది నేరుగా లోపలికి పడలేదు. బదులుగా గెలాక్సీలు కలిసిపోతాయి: గురుత్వాకర్షణ నక్షత్రాలను పొడవైన తోకలుగా విసురుతుంది, రెండు కేంద్ర కృష్ణబిలాలు సుడులు తిరుగుతూ గురుత్వ తరంగాలతో ఒక్కటవుతాయి, లోపలికి ప్రవహించే వాయువు జెట్‌లతో క్వాసార్‌ను వెలిగిస్తుంది.",
+s_fall:"లోపలికి పడుతోంది",s_stretch:"సాగుతోంది",s_shred:"చీలిపోయింది",s_flare:"మంట",s_gone:"మింగేసింది",s_fade:"హొరైజన్ వద్ద మసకబారుతోంది",s_tails:"టైడల్ తోకలు",s_merge:"కృష్ణబిలాలు కలిశాయి",s_quasar:"జెట్‌లతో క్వాసార్"}};
+const $=id=>document.getElementById(id);
+let S={lm:6.633,a:0.6,sp:1,path:'s',lang:'en'};
+try{const sv=JSON.parse(localStorage.getItem('bh-state')||'null');if(sv)S={...S,...sv}}catch(e){}
+try{if(!localStorage.getItem('bh-state')){const px=JSON.parse(localStorage.getItem('phisox')||'null');if(px&&px.lang==='te')S.lang='te'}}catch(e){}
+function save(){try{localStorage.setItem('bh-state',JSON.stringify(S))}catch(e){}}
+let mode='idle',whole=false,stageKey='',paused=false;
+const tr=k=>T[S.lang][k]??T.en[k]??'';
+
+//PHYS
+// world unit = 5.196 GM/c^2 (the shadow radius of a non-spinning hole)
+const UW=5.196;
+function phys(lm,a){
+ const M=10**lm,gk=1.4766*M; // GM/c^2 in km
+ const rp=1+Math.sqrt(1-a*a);
+ const z1=1+Math.cbrt(1-a*a)*(Math.cbrt(1+a)+Math.cbrt(1-a)),z2=Math.sqrt(3*a*a+z1*z1);
+ const isco=3+z2-Math.sqrt((3-z1)*(3+z1+2*z2));
+ const shadow=5.196-0.65*a*a;
+ const kmW=UW*gk;
+ const rStar=696000*Math.cbrt(M),rPlan=6371*Math.cbrt(M*333000);
+ const rPerson=Math.cbrt(4*1.32712e20*M/100)/1000;
+ const Tdisk=1e7*Math.pow(M/10,-0.25)*Math.pow(6/isco,0.75);
+ return{M,gk,rp,isco,shadow,kmW,horizonKm:rp*gk,iscoKm:isco*gk,rStar,rPlan,rPerson,Tdisk,
+  hW:rp/UW,iW:isco/UW,sW:shadow/UW,starW:rStar/kmW,planW:rPlan/kmW};
+}
+//ENDPHYS
+let P=phys(S.lm,S.a);
+
+function fmtMass(lm){const M=10**lm;if(M<1e6)return Math.round(M).toLocaleString('en')+' '+tr('suns');if(M<1e9)return (M/1e6).toFixed(M<1e7?1:0)+' '+tr('mil')+' '+tr('suns');return (M/1e9).toFixed(1)+' '+tr('bil')+' '+tr('suns')}
+function fmtKm(km){if(km<1e7)return Math.round(km).toLocaleString('en')+' '+tr('km');const au=km/1.496e8;return (au<10?au.toFixed(2):au<1000?au.toFixed(0):Math.round(au).toLocaleString('en'))+' '+tr('au')}
+function fmtT(K){const e=Math.floor(Math.log10(K));const m=K/10**e;return tr('about')+' '+(m<1.5?'':m.toFixed(0)+' × ')+'10'+String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')+' K'}
+function readouts(){
+ $('o-m').textContent=fmtMass(S.lm);$('o-a').textContent=S.a.toFixed(2);
+ $('v-h').textContent=fmtKm(P.horizonKm);
+ $('v-i').textContent=fmtKm(P.iscoKm)+' ('+(P.isco/P.rp).toFixed(1)+' '+tr('xh')+')';
+ $('v-t').textContent=fmtT(P.Tdisk);
+ $('v-p').textContent=P.rPerson<P.horizonKm?tr('inside'):fmtKm(P.rPerson)+' ('+(P.rPerson/P.horizonKm).toFixed(P.rPerson/P.horizonKm<100?1:0)+' '+tr('xh')+')';
+ $('v-s').textContent=P.rStar<P.horizonKm*1.05?tr('whole'):tr('torn').replace('{d}',fmtKm(P.rStar));
+ document.querySelectorAll('#mp button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.m-S.lm)<0.005));
+}
+function cardKey(){return mode==='idle'?'idle':(mode==='planet'||mode==='star')&&whole?mode+'w':mode}
+function applyLang(){
+ document.documentElement.lang=S.lang;
+ document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=tr(e.dataset.t)});
+ $('l-en').setAttribute('aria-pressed',S.lang==='en');$('l-te').setAttribute('aria-pressed',S.lang==='te');
+ $('p-sp').setAttribute('aria-pressed',S.path==='s');$('p-dr').setAttribute('aria-pressed',S.path==='d');
+ const k=cardKey();$('c-title').textContent=tr(k+'_t');$('c-text').textContent=tr(k);
+ $('stage').textContent=stageKey?tr(stageKey):'';readouts();
+}
+function setLang(l){S.lang=l;save();applyLang()}
+$('l-en').addEventListener('click',()=>setLang('en'));$('l-te').addEventListener('click',()=>setLang('te'));
+function setStage(k){if(k===stageKey)return;stageKey=k;$('stage').textContent=k?tr(k):'';$('stage').classList.toggle('on',!!k)}
+$('c-m').value=S.lm;$('c-a').value=S.a;$('c-sp').value=S.sp;$('o-sp').textContent=S.sp+'×';
+let onPhys=()=>{};
+$('c-m').addEventListener('input',e=>{S.lm=+e.target.value;P=phys(S.lm,S.a);readouts();onPhys();save()});
+$('c-a').addEventListener('input',e=>{S.a=+e.target.value;P=phys(S.lm,S.a);readouts();onPhys();save()});
+$('mp').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m)return;S.lm=+m;$('c-m').value=S.lm;P=phys(S.lm,S.a);readouts();onPhys();save()});
+$('c-sp').addEventListener('input',e=>{S.sp=+e.target.value;$('o-sp').textContent=S.sp+'×';save()});
+$('p-sp').addEventListener('click',()=>{S.path='s';save();applyLang()});$('p-dr').addEventListener('click',()=>{S.path='d';save();applyLang()});
+$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'▶':'❚❚';$('pause').setAttribute('aria-label',paused?'Play':'Pause')});
+
+if(!window.THREE){$('c-text').textContent='3D could not load. Check the connection and reload.';}
+else{
+const view=$('view');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(46,1,0.02,6000);
+camera.position.set(0,2.1,14);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.enablePan=false;controls.minDistance=3;controls.maxDistance=140;
+controls.autoRotate=!reduce;controls.autoRotateSpeed=0.3;
+
+function glowTex(stops){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);stops.forEach(s=>gr.addColorStop(s[0],s[1]));g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+const dotTex=glowTex([[0,'rgba(255,255,255,1)'],[0.35,'rgba(255,255,255,.55)'],[1,'rgba(255,255,255,0)']]);
+const warmTex=glowTex([[0,'rgba(255,240,220,1)'],[0.2,'rgba(255,170,90,.55)'],[1,'rgba(255,90,20,0)']]);
+// star colour by temperature (Kelvin)
+function bbRGB(K){const t=K/100;let r,g,b;
+ r=t<=66?1:Math.min(1,1.2929*Math.pow(t-60,-0.1332));
+ g=t<=66?Math.min(1,Math.max(0,0.3901*Math.log(t)-0.6318)):Math.min(1,1.1299*Math.pow(t-60,-0.0755));
+ b=t>=66?1:t<=19?0:Math.min(1,Math.max(0,0.5432*Math.log(t-10)-1.1963));return[r,g,b]}
+
+// background: stars with real colours and a Milky Way band, lensed by the hole
+const bgScene=new THREE.Scene();
+{const n=9000,p=new Float32Array(n*3),c=new Float32Array(n*3);
+ const temps=[3200,3600,4200,5200,5800,6500,7500,9500,15000];
+ for(let i=0;i<n;i++){const t=Math.random()*Math.PI*2,R=1500;let y=Math.random()*2-1;if(i<n*0.5)y=(Math.random()+Math.random()+Math.random()-1.5)*0.12;
+  const s=Math.sqrt(1-y*y);p[i*3]=R*s*Math.cos(t);p[i*3+1]=R*y;p[i*3+2]=R*s*Math.sin(t);
+  const col=bbRGB(temps[(Math.random()**1.6*temps.length)|0]),b=0.3+Math.random()**3*0.9;c[i*3]=col[0]*b;c[i*3+1]=col[1]*b;c[i*3+2]=col[2]*b}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ bgScene.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.8,sizeAttenuation:false,vertexColors:true,map:dotTex,transparent:true,depthWrite:false})));
+ for(let i=0;i<14;i++){const t=i/14*Math.PI*2+Math.random()*.3;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex([[0,i%3?'rgba(150,140,130,.16)':'rgba(120,140,200,.14)'],[1,'rgba(0,0,0,0)']]),depthWrite:false,transparent:true,blending:THREE.AdditiveBlending}));
+  m.position.set(1300*Math.cos(t),(Math.random()-.5)*80,1300*Math.sin(t));m.scale.set(700,220,1);bgScene.add(m)}}
+const rt=new THREE.WebGLRenderTarget(4,4);
+rt.texture.wrapS=rt.texture.wrapT=THREE.MirroredRepeatWrapping;
+const lensMat=new THREE.ShaderMaterial({uniforms:{t:{value:rt.texture},c:{value:new THREE.Vector2(.5,.5)},rs:{value:.05},asp:{value:1}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D t;uniform vec2 c;uniform float rs;uniform float asp;varying vec2 vUv;
+ void main(){vec2 p=vUv-c;p.x*=asp;float r=length(p);
+  if(r<rs){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+  float E=rs*1.5;float rr=r-E*E/r;vec2 q=p/r*rr;q.x/=asp;
+  vec3 col=texture2D(t,c+q).rgb;
+  col*=1.+.6*exp(-pow((r-E)/(rs*.25),2.));
+  gl_FragColor=vec4(col,1.);}`,depthTest:false,depthWrite:false});
+const lensScene=new THREE.Scene();const ortho=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+lensScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),lensMat));
+
+// foreground
+const scene=new THREE.Scene();
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1,128),new THREE.MeshBasicMaterial({color:0x000000}));
+scene.add(shadow);
+const noiseGL=`float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+vec3 bb(float K){float t=K/100.;float r=t<=66.?1.:clamp(1.2929*pow(t-60.,-.1332),0.,1.);
+ float g=t<=66.?clamp(.3901*log(t)-.6318,0.,1.):clamp(1.1299*pow(t-60.,-.0755),0.,1.);
+ float b=t>=66.?1.:(t<=19.?0.:clamp(.5432*log(t-10.)-1.1963,0.,1.));return vec3(r,g,b);}`;
+const ROUT=7.5;
+const diskU={time:{value:0},boost:{value:0},rin:{value:1.15},fmax:{value:1},bright:{value:1}};
+// disk colour: temperature T ~ r^-3/4 (1-sqrt(rin/r))^1/4, Doppler shift and beaming, gravitational redshift
+const disk=new THREE.Mesh(new THREE.RingGeometry(0.2,ROUT,320,16),new THREE.ShaderMaterial({uniforms:diskU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+ vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`uniform float time;uniform float boost;uniform float rin;uniform float fmax;uniform float bright;varying vec3 vW;${noiseGL}
+ void main(){float r=length(vW.xz);if(r<rin*.985)discard;float a=atan(vW.z,vW.x);
+  float rM=r*${UW.toFixed(3)},rinM=rin*${UW.toFixed(3)};
+  float f=pow(rM,-.75)*pow(max(1.-sqrt(rinM/rM),0.),.25)/fmax;
+  float beta=min(.7,1./sqrt(rM));float gam=1./sqrt(1.-beta*beta);
+  vec3 vel=vec3(-sin(a),0.,cos(a));float cs=dot(vel,normalize(cameraPosition-vW));
+  float D=1./(gam*(1.-beta*cs));float g=sqrt(max(1.-3./max(rM,3.05),.05));float s=D*g;
+  float sp=time*1.2/pow(r,1.5);
+  float n=nz(vec2((a-sp)*5.,r*2.6))*.5+nz(vec2((a-sp)*13.,r*7.))*.3+nz(vec2((a-sp)*33.,r*16.))*.2;
+  float K=7200.*f*s;vec3 col=bb(max(K,1200.));
+  float I=pow(f,2.6)*pow(s,3.)*2.6*(.4+.95*n);
+  float e=smoothstep(rin*.985,rin*1.06,r)*smoothstep(${ROUT.toFixed(1)},${(ROUT-2.4).toFixed(1)},r);
+  vec3 o=col*I*e*bright*(1.+boost);
+  gl_FragColor=vec4(1.-exp(-o*1.5),1.);}`}));
+disk.rotation.x=-Math.PI/2;scene.add(disk);
+// lensed image of the far side of the disk, hugging the shadow
+const halo=new THREE.Mesh(new THREE.RingGeometry(1.0,2.4,192,6),new THREE.ShaderMaterial({uniforms:diskU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform float time;uniform float boost;uniform float bright;varying vec2 vP;${noiseGL}
+ void main(){float r=length(vP);float a=atan(vP.y,vP.x);
+  float n=nz(vec2((a+time*.4)*8.,r*6.))*.5+.5;
+  float thin=exp(-pow((r-1.03)/.03,2.))*1.4;
+  float body=exp(-pow((r-1.22)/.26,2.))*(.5+.5*n);
+  float side=1.+.55*(vP.x/r);
+  vec3 col=mix(bb(8500.*side),bb(3800.),smoothstep(1.05,2.,r));
+  float e=smoothstep(1.,1.03,r)*smoothstep(2.4,1.7,r);
+  vec3 o=col*(thin+body*.8)*side*e*bright*(1.+boost*.8);
+  gl_FragColor=vec4(1.-exp(-o*1.4),1.);}`}));
+scene.add(halo);
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:warmTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.2}));
+glow.scale.set(20,20,1);scene.add(glow);
+const flash=new THREE.Sprite(new THREE.SpriteMaterial({map:warmTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));
+flash.scale.set(30,30,1);scene.add(flash);
+function jet(sign){const g=new THREE.CylinderGeometry(0.12,2.4,60,48,20,true);g.translate(0,30,0);
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{o:{value:0},time:diskU.time},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+  vertexShader:'varying float vy;varying vec3 vN;varying vec3 vW;void main(){vy=position.y/60.;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`uniform float o;uniform float time;varying float vy;varying vec3 vN;varying vec3 vW;${noiseGL}
+  void main(){float f=abs(dot(vN,normalize(cameraPosition-vW)));float k=pow(f,2.)*(1.-vy)*(1.-vy);
+  float n=.6+.4*nz(vec2(vy*30.-time*6.,f*3.));
+  gl_FragColor=vec4(vec3(.55,.75,1.)*k*n*o*1.4,1.);}`}));
+ if(sign<0)m.rotation.x=Math.PI;scene.add(m);return m}
+const jets=[jet(1),jet(-1)];
+const waves=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.96,1,160),new THREE.MeshBasicMaterial({color:0x9fdcff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;scene.add(m);return m});
+
+function applyPhys(){
+ diskU.rin.value=P.iW;
+ // peak of the temperature profile, found numerically
+ let mx=0;const rinM=P.isco;for(let r=rinM*1.001;r<rinM*4;r+=rinM*0.005){const f=Math.pow(r,-.75)*Math.pow(1-Math.sqrt(rinM/r),.25);if(f>mx)mx=f}
+ diskU.fmax.value=mx;diskU.bright.value=0.85+0.5*(6/P.isco-1)*0.25;
+ shadow.scale.setScalar(P.sW);halo.scale.setScalar(P.sW);
+}
+onPhys=applyPhys;applyPhys();
+
+// debris particles
+const MAXD=9000;const dPos=new Float32Array(MAXD*3),dCol=new Float32Array(MAXD*3);
+const dGeo=new THREE.BufferGeometry();dGeo.setAttribute('position',new THREE.BufferAttribute(dPos,3));dGeo.setAttribute('color',new THREE.BufferAttribute(dCol,3));
+const debris=new THREE.Points(dGeo,new THREE.PointsMaterial({size:.1,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+debris.frustumCulled=false;scene.add(debris);
+let D=[];
+const OMEGA=()=>S.path==='d'?0.5:2.2;
+function updDebris(dt){
+  let n=0;const hz=P.hW,sh=P.sW;
+  for(const q of D){
+    if(q.dead)continue;
+    if(q.out){q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.life-=dt;if(q.life<=0){q.dead=1;continue}
+      const f=Math.min(1,q.life/4);dPos[n*3]=q.x;dPos[n*3+1]=q.y;dPos[n*3+2]=q.z;dCol[n*3]=q.c[0]*f;dCol[n*3+1]=q.c[1]*f;dCol[n*3+2]=q.c[2]*f;n++;continue}
+    q.phi+=2.2/Math.pow(q.r,1.5)*dt;q.vr-=0.32/(q.r*q.r)*dt;q.r+=q.vr*dt;q.y*=1-Math.min(1,1.3*dt);
+    if(q.r<hz*1.03){q.dead=1;continue}
+    const heat=Math.min(1,Math.max(0,(4.2-q.r)/3));
+    const red=Math.min(1,Math.max(0,(q.r-hz)/(sh*1.2-hz)));
+    const br=(1+heat*1.4)*red;
+    dPos[n*3]=q.r*Math.cos(q.phi);dPos[n*3+1]=q.y;dPos[n*3+2]=q.r*Math.sin(q.phi);
+    dCol[n*3]=(q.c[0]*(1-heat)+1*heat)*br;dCol[n*3+1]=(q.c[1]*(1-heat)+.75*heat)*br*(.6+.4*red);dCol[n*3+2]=(q.c[2]*(1-heat)+.5*heat)*br*red;n++;
+  }
+  dGeo.setDrawRange(0,n);dGeo.attributes.position.needsUpdate=true;dGeo.attributes.color.needsUpdate=true;
+  if(n===0&&D.length)D=[];
+  return n;
+}
+function planetTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#163f73';g.fillRect(0,0,512,256);
+ for(let i=0;i<120;i++){g.fillStyle=i%6?'rgba(64,124,70,.6)':'rgba(190,165,110,.55)';g.beginPath();g.ellipse(Math.random()*512,40+Math.random()*176,10+Math.random()*48,6+Math.random()*26,Math.random()*3,0,7);g.fill()}
+ for(let i=0;i<70;i++){g.fillStyle='rgba(255,255,255,.38)';g.beginPath();g.ellipse(Math.random()*512,Math.random()*256,20+Math.random()*60,2+Math.random()*5,(Math.random()-.5)*.4,0,7);g.fill()}
+ g.fillStyle='rgba(240,248,255,.9)';g.fillRect(0,0,512,16);g.fillRect(0,240,512,16);return new THREE.CanvasTexture(c)}
+const light=new THREE.PointLight(0xffd2a8,2.4,60);scene.add(light);scene.add(new THREE.AmbientLight(0x334455,.6));
+const planetMat=new THREE.MeshStandardMaterial({map:planetTex(),roughness:.8,metalness:0});
+const planet=new THREE.Mesh(new THREE.SphereGeometry(.3,48,32),planetMat);planet.visible=false;scene.add(planet);
+function starTex(){const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#fff3d2';g.fillRect(0,0,256,128);
+ for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'rgba(255,210,140,.35)':'rgba(255,255,235,.4)';g.beginPath();g.arc(Math.random()*256,Math.random()*128,1+Math.random()*3,0,7);g.fill()}return new THREE.CanvasTexture(c)}
+const starMat=new THREE.MeshBasicMaterial({map:starTex(),color:0xffffff});
+const star=new THREE.Group();const starBall=new THREE.Mesh(new THREE.SphereGeometry(.6,48,32),starMat);star.add(starBall);
+const starGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex([[0,'rgba(255,250,230,1)'],[0.25,'rgba(255,220,140,.6)'],[1,'rgba(255,180,80,0)']]),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+starGlow.scale.set(4.6,4.6,1);star.add(starGlow);star.visible=false;scene.add(star);
+const body={r:0,phi:0,vr:0,y:0};
+function moveBody(dt){body.phi+=OMEGA()/Math.pow(body.r,1.5)*dt;body.vr-=0.32/(body.r*body.r)*dt;body.r+=body.vr*dt;body.y*=1-Math.min(1,.5*dt)}
+function stretchMesh(m,s){m.lookAt(0,0,0);m.scale.set(1/Math.sqrt(s),1/Math.sqrt(s),s)}
+function bodyPos(){return new THREE.Vector3(body.r*Math.cos(body.phi),body.y,body.r*Math.sin(body.phi))}
+// fading as gravity redshifts the light near the horizon
+function horizonFade(){return Math.min(1,Math.max(0,(body.r-P.hW)/(P.sW*1.3-P.hW)))}
+
+// galaxy merger
+const GN=5200;const gPos=new Float32Array(GN*3),gCol=new Float32Array(GN*3);
+const gGeo=new THREE.BufferGeometry();gGeo.setAttribute('position',new THREE.BufferAttribute(gPos,3));gGeo.setAttribute('color',new THREE.BufferAttribute(gCol,3));
+const gal=new THREE.Points(gGeo,new THREE.PointsMaterial({size:.55,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+gal.frustumCulled=false;gal.visible=false;scene.add(gal);
+const coreGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex([[0,'rgba(255,245,225,1)'],[0.3,'rgba(255,210,150,.45)'],[1,'rgba(255,170,90,0)']]),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+coreGlow.scale.set(14,14,1);coreGlow.visible=false;scene.add(coreGlow);
+let G=null;const GT=22,GMb=28,GMg=55;
+function coreAt(t){const s=Math.min(1,t/GT);const R=78*Math.pow(1-s,1.35);const th=2.6+3.4*s*s;return new THREE.Vector3(R*Math.cos(th),10*(1-s),R*Math.sin(th))}
+function startGalaxy(){
+  const s=[];const C0=coreAt(0),C1=coreAt(0.05);const V=C1.clone().sub(C0).divideScalar(0.05);
+  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0.9,0.3,0.4));
+  for(let i=0;i<GN;i++){
+    const arm=i%2,r=1.2+(-Math.log(1-Math.random()*0.97))*4.2;const th=arm*Math.PI+r*0.55+(Math.random()-.5)*0.7;
+    const p=new THREE.Vector3(r*Math.cos(th),(Math.random()-.5)*0.6,r*Math.sin(th)).applyQuaternion(q);
+    const vc=Math.sqrt(GMg*r*r/Math.pow(r*r+2.25,1.5));
+    const v=new THREE.Vector3(-Math.sin(th)*vc,0,Math.cos(th)*vc).applyQuaternion(q).add(V);
+    const young=r>4&&Math.random()<0.55;const b=.45+Math.random()*.55;
+    const c=bbRGB(young?9000+Math.random()*12000:r<3?3800+Math.random()*1500:4500+Math.random()*2500).map(x=>x*b);
+    s.push({x:p.x+C0.x,y:p.y+C0.y,z:p.z+C0.z,vx:v.x,vy:v.y,vz:v.z,c,dead:0});
+  }
+  G={t:0,s};gal.visible=true;coreGlow.visible=true;
+}
+function updGalaxy(dt){
+  const steps=3,h=dt/steps;let C=coreAt(G.t);
+  for(let k=0;k<steps;k++){
+    G.t+=h;C=coreAt(G.t);const merged=G.t>=GT;
+    for(const p of G.s){if(p.dead)continue;
+      let ax=0,ay=0,az=0;const r2=p.x*p.x+p.y*p.y+p.z*p.z;
+      if(r2<1.2){p.dead=1;continue}
+      const gm=merged?GMb+GMg:GMb;let f=gm/Math.pow(r2+0.4,1.5);ax-=p.x*f;ay-=p.y*f;az-=p.z*f;
+      if(!merged){const dx=p.x-C.x,dy=p.y-C.y,dz=p.z-C.z;f=GMg/Math.pow(dx*dx+dy*dy+dz*dz+2.25,1.5);ax-=dx*f;ay-=dy*f;az-=dz*f;}
+      p.vx+=ax*h;p.vy+=ay*h;p.vz+=az*h;p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h;}
+  }
+  let n=0;for(const p of G.s){if(p.dead)continue;gPos[n*3]=p.x;gPos[n*3+1]=p.y;gPos[n*3+2]=p.z;gCol[n*3]=p.c[0];gCol[n*3+1]=p.c[1];gCol[n*3+2]=p.c[2];n++}
+  gGeo.setDrawRange(0,n);gGeo.attributes.position.needsUpdate=true;gGeo.attributes.color.needsUpdate=true;
+  coreGlow.position.copy(C);coreGlow.visible=G.t<GT;
+  return G.t;
+}
+
+// events
+let ev=null,camDist=14,easing=false;
+function clearAll(){ev=null;mode='idle';whole=false;D=[];dGeo.setDrawRange(0,0);planet.visible=false;star.visible=false;G=null;gal.visible=false;coreGlow.visible=false;
+  diskU.boost.value=0;flash.material.opacity=0;jets.forEach(j=>j.material.uniforms.o.value=0);waves.forEach(w=>w.material.opacity=0);
+  planet.scale.set(1,1,1);starBall.scale.set(1,1,1);planetMat.color.setRGB(1,1,1);starMat.color.setRGB(1,1,1);starGlow.material.opacity=1;
+  camDist=14;easing=true;setStage('');['b-planet','b-star','b-gal'].forEach(i=>$(i).setAttribute('aria-pressed','false'));applyLang()}
+function start(kind){clearAll();mode=kind;easing=true;ev={kind,t:0,ph:0};$({planet:'b-planet',star:'b-star',gal:'b-gal'}[kind]).setAttribute('aria-pressed','true');
+  const dr=S.path==='d';
+  if(kind==='planet'){whole=P.planW<=P.hW*1.05;ev.cut=Math.min(Math.max(P.planW,P.sW*1.15),6.5);Object.assign(body,{r:15,phi:Math.PI*0.9,vr:dr?-1.6:-0.9,y:1.2});planet.visible=true;camDist=14;setStage('s_fall')}
+  if(kind==='star'){whole=P.starW<=P.hW*1.05;ev.cut=Math.min(Math.max(P.starW,P.sW*1.25),9);Object.assign(body,{r:22,phi:Math.PI*1.1,vr:dr?-1.8:-1.2,y:2.5});star.visible=true;camDist=24;setStage('s_fall')}
+  if(kind==='gal'){startGalaxy();camDist=95;setStage('s_fall')}
+  applyLang()}
+$('b-planet').addEventListener('click',()=>start('planet'));
+$('b-star').addEventListener('click',()=>start('star'));
+$('b-gal').addEventListener('click',()=>start('gal'));
+$('reset').addEventListener('click',clearAll);
+
+function shred(n,len,wid,cols,outFrac,kick){
+  const p=bodyPos();const rad=p.clone().setY(0).normalize();const tan=new THREE.Vector3(-rad.z,0,rad.x);
+  for(let i=0;i<n&&D.length<MAXD;i++){const u=Math.random()*2-1,w=(Math.random()-.5)*wid;
+    const c=cols[(Math.random()*cols.length)|0];
+    if(outFrac&&u>1-2*outFrac){const pos=p.clone().addScaledVector(rad,u*len).addScaledVector(tan,w);
+      const v=tan.clone().multiplyScalar(kick*(1+Math.random()*.8)).addScaledVector(rad,kick*.5*(.4+u)).add(new THREE.Vector3(0,(Math.random()-.5)*.6,0));
+      D.push({out:1,x:pos.x,y:pos.y+(Math.random()-.5)*.3,z:pos.z,vx:v.x,vy:v.y,vz:v.z,life:9+Math.random()*5,c});}
+    else D.push({r:Math.max(body.r+u*len,P.hW*1.2),phi:body.phi+w/body.r,y:body.y+(Math.random()-.5)*.25,vr:-(0.12+Math.random()*0.2)-(u<0?0.08:0),c});}
+}
+function sinkWhole(m,dt,mat){moveBody(dt);m.position.copy(bodyPos());const f=horizonFade();mat.color.setRGB(f,f*f,f*f*f);
+  if(body.r<P.sW*1.4)setStage('s_fade');if(body.r<=P.hW*1.03){m.visible=false;ev.done=ev.done||ev.t;setStage('s_gone')}}
+function step(dt){
+  if(!ev)return;ev.t+=dt;
+  if(ev.kind==='planet'){
+    if(whole){if(planet.visible)sinkWhole(planet,dt,planetMat);planet.rotation.y+=dt;return}
+    if(ev.ph===0){moveBody(dt);planet.position.copy(bodyPos());planet.rotation.y+=dt;
+      const c=ev.cut,st=c*1.9;const s=1+5*Math.pow(Math.max(0,(st-body.r)/(st-c)),2);if(body.r<st){stretchMesh(planet,s);setStage('s_stretch')}
+      if(body.r<c){ev.ph=1;planet.visible=false;
+        shred(2400,Math.min(1.1,c*.35),.3,[[.25,.5,.95],[.3,.62,.4],[.9,.95,1],[.2,.45,.85]],0,0);setStage('s_shred')}}
+    else{const n=updDebris(dt);diskU.boost.value=Math.min(.5,diskU.boost.value+dt*.2);
+      if(n===0){setStage('s_gone');diskU.boost.value*=1-dt*.5}}
+    return}
+  if(ev.kind==='star'){
+    if(whole){if(star.visible){sinkWhole(star,dt,starMat);starGlow.material.opacity=horizonFade()}return}
+    if(ev.ph===0){moveBody(dt);star.position.copy(bodyPos());
+      const c=ev.cut,st=c*1.45;const s=1+2.5*Math.pow(Math.max(0,(st-body.r)/(st-c)),2);if(body.r<st){stretchMesh(starBall,s);setStage('s_stretch')}
+      if(body.r<c){ev.ph=1;ev.t1=ev.t;star.visible=false;
+        shred(8000,Math.min(2.2,c*.3),.6,[[1,.95,.82],[1,.86,.6],[1,.76,.5],[1,1,.95]],.48,1.3);setStage('s_shred')}}
+    else{const n=updDebris(dt*1.6);const tt=ev.t-ev.t1;
+      if(tt>3.5){setStage('s_flare');const b=3*Math.min(1,(tt-3.5)/1.5)*Math.exp(-Math.max(0,tt-5)/7);diskU.boost.value=b;flash.material.opacity=Math.min(.7,b*.22)}
+      if(n===0&&tt>6)setStage('s_gone')}
+    return}
+  if(ev.kind==='gal'){
+    const t=updGalaxy(dt);
+    if(t>GT*0.35&&t<GT)setStage('s_tails');
+    if(t>=GT&&!ev.mt){ev.mt=ev.t;setStage('s_merge')}
+    if(ev.mt){const tt=ev.t-ev.mt;
+      flash.material.opacity=Math.max(0,1-tt/2)*0.9;
+      waves.forEach((w,i)=>{const a=tt-i*0.7;if(a<0){w.material.opacity=0;return}const R=2+a*9;w.scale.set(R,R,1);w.material.opacity=Math.max(0,.6-a/7)});
+      const o=Math.min(1,Math.max(0,(tt-1.5)/2));jets.forEach(j=>j.material.uniforms.o.value=o);
+      diskU.boost.value=1.6*o;if(tt>2.5)setStage('s_quasar')}
+  }
+}
+
+const lbs=[['lb-h',-1],['lb-d',0],['lb-p',1]];
+function placeLabels(w,h){const show=mode==='idle'&&camera.position.length()<40;
+  const up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
+  for(const [id,k] of lbs){const e=$(id);const p=k===0?new THREE.Vector3(5.2,0,0):up.clone().multiplyScalar(k<0?-P.sW:P.sW*1.08);
+    p.project(camera);const x=(p.x+1)/2*w,y=(1-p.y)/2*h;
+    e.style.opacity=show&&p.z<1?1:0;
+    const off=k<0?[-e.offsetWidth/2,8]:k>0?[-e.offsetWidth/2,-34]:[8,-12];
+    e.style.transform=`translate(${x+off[0]}px,${y+off[1]}px)`}}
+
+let W=1,H=1;
+function resize(){W=view.clientWidth;H=view.clientHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
+  const pr=renderer.getPixelRatio();rt.setSize(Math.floor(W*pr),Math.floor(H*pr))}
+const ro=new ResizeObserver(resize);ro.observe(view);resize();
+
+const clock=new THREE.Clock();const tmp=new THREE.Vector3();
+function frame(){
+  const raw=Math.min(clock.getDelta(),0.05);const dt=paused?0:raw*S.sp;
+  diskU.time.value+=dt;
+  step(dt);
+  const d=camera.position.length();
+  if(easing){if(Math.abs(camDist-d)<0.1)easing=false;else camera.position.setLength(d+(camDist-d)*Math.min(1,raw*1.2))}
+  controls.autoRotate=!reduce&&!paused;controls.update();
+  shadow.quaternion.copy(camera.quaternion);halo.quaternion.copy(camera.quaternion);
+  tmp.set(0,0,0).project(camera);lensMat.uniforms.c.value.set((tmp.x+1)/2,(tmp.y+1)/2);
+  lensMat.uniforms.rs.value=P.sW/(camera.position.length()*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)))/2;
+  lensMat.uniforms.asp.value=W/H;
+  renderer.setRenderTarget(rt);renderer.render(bgScene,camera);renderer.setRenderTarget(null);
+  renderer.autoClear=false;renderer.clear();renderer.render(lensScene,ortho);renderer.clearDepth();renderer.render(scene,camera);
+  placeLabels(W,H);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+applyLang();
+}
+</script>
+</body>
+</html>
