@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cosmic atlas</title>
+<meta name="description" content="A 3D journey from our Milky Way to the edge of the observable universe: neighbour galaxies, galaxy clusters, superclusters, the cosmic web, quasars, deep fields and the cosmic microwave background, with real Hubble and Webb photos. Also the scientific ideas about other universes, clearly marked as unproven. English and Telugu.">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04080c;--panel:#0b141a;--card:#101d25;--line:#1c2a33;--ink:#eef4f6;--mute:#9db0b8;--hot:#ff8a3d;--ice:#9fdcff;--ok:#7ee0a5;--warn:#ffd36b;--vio:#c7a0ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Sora,"Noto Sans Telugu",system-ui,sans-serif;overflow-x:clip}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;margin:12px max(4vw,16px) 0;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;background:rgba(3,7,11,.7)}
+.back img{width:30px;height:30px;border-radius:50%}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,16px) 10px}
+h1{font-size:clamp(26px,4.4vw,44px);line-height:1.05;margin:0;font-weight:700;background:linear-gradient(90deg,#fff,#9fdcff 45%,#c7a0ff 75%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(4,8,12,.7)}
+.seg button{background:none;border:0;color:var(--mute);font:inherit;font-size:14.5px;padding:8px 13px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px max(4vw,16px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);scrollbar-width:thin}
+.tabs button{flex:none;font:inherit;font-size:14px;font-weight:600;min-height:46px;padding:6px 14px;border-radius:14px;border:1px solid var(--line);background:#0f1c24;color:var(--mute);cursor:pointer;text-align:start;line-height:1.2}
+.tabs button small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.tabs button[aria-pressed=true]{background:linear-gradient(135deg,#16324a,#2b1d4a);color:var(--ink);border-color:#3c6a8a;box-shadow:0 0 0 1px #3c6a8a inset,0 0 18px rgba(159,220,255,.18)}
+.tabs button.th[aria-pressed=true]{background:linear-gradient(135deg,#3a1d4a,#4a2a16);border-color:#8a5c3c}
+#view{position:relative;height:min(68vh,700px);min-height:400px;overflow:hidden;background:#000;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-140%);pointer-events:auto;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:rgba(4,10,16,.72);border:1px solid rgba(159,220,255,.35);padding:4px 9px;border-radius:999px;white-space:nowrap;cursor:pointer;backdrop-filter:blur(3px);min-height:28px}
+.tag:hover,.tag:focus-visible{border-color:var(--ice);background:rgba(16,40,60,.9);outline:none}
+.tag.you{border-color:var(--hot);color:#ffd8bd}
+.tag.dim{opacity:.55}
+.hud{position:absolute;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+.hud .box{pointer-events:auto;background:rgba(4,10,16,.72);border:1px solid var(--line);border-radius:14px;padding:10px 14px;max-width:min(520px,100%);backdrop-filter:blur(4px)}
+.hud h2{margin:0;font-size:17px}
+.hud p{margin:3px 0 0;font-size:13.5px;color:var(--mute)}
+.scale{font-size:13px;color:var(--warn);font-weight:600}
+.ctl{display:flex;gap:6px;pointer-events:auto}
+.ctl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(4,10,16,.8);color:var(--ink);font-size:17px;cursor:pointer}
+.hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--mute);background:rgba(4,10,16,.6);padding:5px 12px;border-radius:999px;pointer-events:none;transition:opacity 1s;white-space:nowrap}
+section.list{padding:18px max(4vw,16px) 8px}
+section.list h3{margin:0 0 12px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{font:inherit;color:var(--ink);text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;padding:0;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+.card:hover,.card:focus-visible{transform:translateY(-2px);border-color:#3c6a8a;outline:none}
+.card .ph{position:relative;aspect-ratio:16/10;background:#000;overflow:hidden}
+.card .ph img,.card .ph canvas{width:100%;height:100%;object-fit:cover;display:block}
+.card .badge{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(4,10,16,.8);border:1px solid var(--line)}
+.card .badge.real{color:var(--ok);border-color:rgba(126,224,165,.45)}
+.card .badge.ill{color:var(--warn);border-color:rgba(255,211,107,.45)}
+.card .tx{padding:10px 12px 12px}
+.card b{display:block;font-size:15px;line-height:1.25}
+.card span{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+dialog{width:min(860px,96vw);max-height:92vh;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dh{position:relative;background:#000}
+.dh img,.dh canvas{display:block;width:100%;max-height:54vh;object-fit:contain;background:#000}
+.dh .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(4,10,16,.85);color:var(--ink);font-size:20px;cursor:pointer}
+.dh .badge{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(4,10,16,.85);border:1px solid var(--line)}
+.dh .badge.real{color:var(--ok)}.dh .badge.ill{color:var(--warn)}
+.db{padding:16px 20px 22px}
+.db h2{margin:0;font-size:clamp(21px,3vw,28px);line-height:1.15}
+.db .ty{color:var(--ice);margin:4px 0 12px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:0 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.stat small{display:block;color:var(--mute);font-size:12px}
+.stat strong{display:block;font-size:15px;line-height:1.3}
+.db p{margin:0 0 10px}
+.cred{font-size:12.5px;color:var(--mute)}
+.cred a{color:var(--ice)}
+.theory{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.theory h4{margin:0 0 4px;font-size:16px}
+.theory .st{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-bottom:8px}
+.st.none{color:#ffb0a0;background:rgba(255,120,90,.12);border:1px solid rgba(255,120,90,.35)}
+.st.part{color:var(--warn);background:rgba(255,211,107,.1);border:1px solid rgba(255,211,107,.35)}
+.theory p{margin:0 0 6px;font-size:14px;color:#d6e2e7}
+.theory .who{font-size:12.5px;color:var(--mute)}
+.warnbox{margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,211,107,.4);background:rgba(255,211,107,.07);font-size:14px}
+footer{padding:20px max(4vw,16px) 30px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:16px}
+[hidden]{display:none!important}
+@media (max-width:560px){#view{height:64vh;min-height:380px}#lv-desc{display:none}.hud .box{padding:8px 11px}.hud h2{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card .tx{padding:8px 9px 10px}.card b{font-size:13.5px}.card span{font-size:12px}}
+</style>
+</head>
+<body>
+<a class="back" href="../"><img src="../logo.png" alt="">← Phisox</a>
+<header>
+  <div>
+    <h1 data-t="title">Cosmic atlas</h1>
+    <p class="sub" data-t="sub">Fly from our Milky Way to the edge of the observable universe. Drag to turn, pinch or scroll to zoom, tap any name.</p>
+  </div>
+  <div class="seg" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">English</button><button id="l-te" aria-pressed="false">తెలుగు</button></div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Scale"></nav>
+<div id="view">
+  <div id="labels"></div>
+  <div class="hint" id="hint" data-t="hint">Drag to turn · pinch to zoom · tap a name</div>
+  <div class="hud">
+    <div class="box"><h2 id="lv-name"></h2><p id="lv-desc"></p><div class="scale" id="lv-scale"></div></div>
+    <div class="ctl"><button id="b-rot" aria-label="Pause rotation">❚❚</button><button id="b-home" aria-label="Reset view">⟲</button></div>
+  </div>
+</div>
+<section class="list" id="sec-obj"><h3 id="list-h"></h3><div class="grid" id="grid"></div></section>
+<section class="list" id="sec-th" hidden>
+  <div class="warnbox" data-t="th_warn">No one has ever seen another universe. Everything here is a scientific idea, not a discovery. Each card says honestly what evidence exists.</div>
+  <div class="grid" id="tgrid" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))"></div>
+</section>
+<dialog id="dlg" aria-labelledby="d-name">
+  <div class="dh" id="d-media"><span class="badge" id="d-badge"></span><button class="x" id="d-x" aria-label="Close">✕</button></div>
+  <div class="db">
+    <h2 id="d-name"></h2>
+    <div class="ty" id="d-type"></div>
+    <div class="stats" id="d-stats"></div>
+    <p id="d-fact"></p>
+    <p class="cred" id="d-cred"></p>
+  </div>
+</dialog>
+<footer data-t="foot">Photos: NASA, ESA, CSA, STScI and the Hubble and Webb teams, under their credit lines. Drawings marked "Illustration" are made by Phisox from real measurements; they are not photos. Distances are best current estimates and some differ between studies.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+// ---------- images (NASA/ESA hosts only; every id checked against its official page) ----------
+const H=(id,c)=>({src:`https://cdn.esahubble.org/archives/images/screen/${id}.jpg`,page:`https://esahubble.org/images/${id}/`,by:'Hubble',c});
+const W=(id,c)=>({src:`https://cdn.esawebb.org/archives/images/screen/${id}.jpg`,page:`https://esawebb.org/images/${id}/`,by:'Webb',c});
+const ERO="NASA, ESA, CSA, STScI";
+
+// ---------- levels ----------
+// unit: light-years per scene unit, used to place objects from their sky position and distance
+const LEVELS=[
+ {id:'mw',unit:1000,cam:[0,95,150],n:{en:"Our galaxy",te:"మన గెలాక్సీ"},s:{en:"100,000 light-years",te:"1 లక్ష కాంతి సంవత్సరాలు"},
+  d:{en:"The Milky Way seen from outside. The orange marker is our Sun. Small galaxies circle around it.",te:"బయటి నుంచి చూసిన పాలపుంత. నారింజ గుర్తు మన సూర్యుడు. చిన్న గెలాక్సీలు దాని చుట్టూ తిరుగుతున్నాయి."}},
+ {id:'lg',unit:30000,cam:[40,70,160],n:{en:"Local Group",te:"లోకల్ గ్రూప్"},s:{en:"about 10 million light-years",te:"సుమారు 1 కోటి కాంతి సంవత్సరాలు"},
+  d:{en:"Our galaxy's family: three spirals and dozens of dwarf galaxies, all held by gravity.",te:"మన గెలాక్సీ కుటుంబం: మూడు సర్పిల గెలాక్సీలు, డజన్ల కొద్దీ మరగుజ్జు గెలాక్సీలు, అన్నీ గురుత్వంతో కట్టుబడి."}},
+ {id:'nb',unit:500000,cam:[60,80,170],n:{en:"Galaxy neighbours",te:"పొరుగు గెలాక్సీలు"},s:{en:"up to about 65 million light-years",te:"సుమారు 6.5 కోట్ల కాంతి సంవత్సరాల వరకు"},
+  d:{en:"Famous galaxies around us, placed in their real directions in our sky. The Virgo Cluster glows in one direction.",te:"మన చుట్టూ ఉన్న ప్రసిద్ధ గెలాక్సీలు, మన ఆకాశంలో వాటి నిజమైన దిశల్లో. ఒక వైపు విర్గో సమూహం మెరుస్తుంది."}},
+ {id:'sc',unit:4000000,cam:[90,90,190],n:{en:"Laniakea supercluster",te:"లానియాకియా మహా సమూహం"},s:{en:"about 520 million light-years",te:"సుమారు 52 కోట్ల కాంతి సంవత్సరాలు"},
+  d:{en:"Our home supercluster: about 100,000 galaxies whose motions all flow toward one region, the Great Attractor.",te:"మన మహా సమూహం: సుమారు 1 లక్ష గెలాక్సీలు, వాటి కదలికలన్నీ గ్రేట్ అట్రాక్టర్ అనే ఒక ప్రాంతం వైపు ప్రవహిస్తాయి."}},
+ {id:'web',unit:30000000,cam:[110,100,210],n:{en:"Cosmic web",te:"విశ్వ జాలం"},s:{en:"billions of light-years",te:"వందల కోట్ల కాంతి సంవత్సరాలు"},
+  d:{en:"On the largest scales galaxies line up in threads and walls around huge empty voids, like foam.",te:"అతి పెద్ద స్థాయిలో గెలాక్సీలు దారాలు, గోడలుగా వరుసకడతాయి; మధ్యలో భారీ ఖాళీ శూన్యాలు, నురుగులా."}},
+ {id:'obs',unit:0,cam:[0,60,230],n:{en:"Observable universe",te:"గమనించగల విశ్వం"},s:{en:"about 93 billion light-years across",te:"సుమారు 9,300 కోట్ల కాంతి సంవత్సరాల వెడల్పు"},
+  d:{en:"Everything whose light has had time to reach us. We sit at the centre; looking farther means looking back in time, to the glow of the Big Bang at the edge.",te:"కాంతి మనను చేరడానికి సమయం దొరికినవన్నీ. మనం కేంద్రంలో ఉన్నాం; దూరంగా చూడటం అంటే గతంలోకి చూడటం, అంచులో బిగ్ బ్యాంగ్ కాంతి."}},
+ {id:'th',th:1,cam:[0,40,200],n:{en:"Other universes?",te:"వేరే విశ్వాలు?"},s:{en:"ideas, not observations",te:"ఆలోచనలు, పరిశీలనలు కాదు"},
+  d:{en:"Some theories suggest our universe could be one of many. None has been observed. Bubbles here are a picture of the idea.",te:"మన విశ్వం చాలా వాటిలో ఒకటి కావచ్చని కొన్ని సిద్ధాంతాలు చెబుతాయి. ఏదీ ఇంతవరకు కనిపించలేదు. ఇక్కడి బుడగలు ఆ ఆలోచనకు ఒక చిత్రం మాత్రమే."}}
+];
+
+// ---------- objects ----------
+// lv: level id. k: drawing kind. ra/dec J2000 degrees. d: light-years (for placing). ago: years since the light left (for the Earth timeline).
+const OBJ=[
+// our galaxy
+{id:'milkyway',lv:'mw',k:'barred',col:'#ffe2b0',ago:0,n:{en:"Milky Way",te:"పాలపుంత"},t:{en:"Barred spiral galaxy, our home",te:"కడ్డీ సర్పిల గెలాక్సీ, మన ఇల్లు"},
+ dist:{en:"We are inside it",te:"మనం దీని లోపలే ఉన్నాం"},size:{en:"over 100,000 light-years across",te:"1 లక్ష కాంతి సంవత్సరాలకు పైగా వెడల్పు"},x:{en:"100 to 400 billion stars",te:"10,000 నుంచి 40,000 కోట్ల నక్షత్రాలు"},
+ f:{en:"Our Sun sits about 26,700 light-years from the centre, in a small arm called the Orion Spur. It takes about 230 million years to go once around the galaxy. A black hole of about 4.3 million suns, Sagittarius A*, sits at the centre.",te:"మన సూర్యుడు కేంద్రం నుంచి సుమారు 26,700 కాంతి సంవత్సరాల దూరంలో, ఓరియన్ స్పర్ అనే చిన్న చేయిలో ఉన్నాడు. గెలాక్సీ చుట్టూ ఒకసారి తిరగడానికి సుమారు 23 కోట్ల ఏళ్లు పడుతుంది. కేంద్రంలో సుమారు 43 లక్షల సూర్యుల బరువున్న సజిటేరియస్ A* అనే కృష్ణబిలం ఉంది."}},
+{id:'sgrdw',lv:'mw',k:'dwarf',col:'#ffd9a8',ra:283.8,dec:-30.5,d:70000,ago:70000,n:{en:"Sagittarius Dwarf Galaxy",te:"సజిటేరియస్ మరగుజ్జు గెలాక్సీ"},t:{en:"Dwarf galaxy being torn apart",te:"ముక్కలవుతున్న మరగుజ్జు గెలాక్సీ"},
+ dist:{en:"about 70,000 light-years",te:"సుమారు 70,000 కాంతి సంవత్సరాలు"},size:{en:"a long stream around our galaxy",te:"మన గెలాక్సీ చుట్టూ పొడవైన ప్రవాహం"},
+ f:{en:"The Milky Way's gravity is pulling this small galaxy apart. Its stars are stretched into a stream that wraps around our galaxy. It was only discovered in 1994, hidden behind the centre of the Milky Way.",te:"పాలపుంత గురుత్వం ఈ చిన్న గెలాక్సీని ముక్కలు చేస్తోంది. దాని నక్షత్రాలు మన గెలాక్సీ చుట్టూ చుట్టుకునే ప్రవాహంగా సాగాయి. పాలపుంత కేంద్రం వెనక దాగి ఉండటంతో 1994లో మాత్రమే దీన్ని కనుగొన్నారు."}},
+{id:'lmc',lv:'mw',k:'irregular',col:'#cfe0ff',ra:80.89,dec:-69.76,d:160000,ago:160000,img:W('weic2212a',ERO),imgcap:{en:"Photo: the Tarantula Nebula inside the Large Magellanic Cloud (Webb)",te:"ఫోటో: పెద్ద మాజెల్లానిక్ మేఘంలోని టరాన్టులా నెబ్యులా (వెబ్)"},
+ n:{en:"Large Magellanic Cloud",te:"పెద్ద మాజెల్లానిక్ మేఘం"},t:{en:"Irregular satellite galaxy",te:"క్రమరహిత ఉపగ్రహ గెలాక్సీ"},dist:{en:"about 160,000 light-years",te:"సుమారు 1.6 లక్షల కాంతి సంవత్సరాలు"},size:{en:"about 14,000 light-years across",te:"సుమారు 14,000 కాంతి సంవత్సరాల వెడల్పు"},
+ f:{en:"Seen with the eye as a cloud in the southern sky. It holds the Tarantula Nebula, the biggest and brightest star-forming region in the Local Group. In 1987 a star exploded here as a supernova that people could see without a telescope.",te:"దక్షిణ ఆకాశంలో కంటికే మేఘంలా కనిపిస్తుంది. లోకల్ గ్రూప్‌లో అతి పెద్ద, ప్రకాశవంతమైన నక్షత్ర జనన ప్రాంతం టరాన్టులా నెబ్యులా ఇందులో ఉంది. 1987లో ఇక్కడ ఒక నక్షత్రం సూపర్‌నోవాగా పేలింది, టెలిస్కోప్ లేకుండానే కనిపించింది."}},
+{id:'smc',lv:'mw',k:'irregular',col:'#d8e4ff',ra:13.19,dec:-72.83,d:200000,ago:200000,n:{en:"Small Magellanic Cloud",te:"చిన్న మాజెల్లానిక్ మేఘం"},t:{en:"Dwarf irregular galaxy",te:"మరగుజ్జు క్రమరహిత గెలాక్సీ"},
+ dist:{en:"about 200,000 light-years",te:"సుమారు 2 లక్షల కాంతి సంవత్సరాలు"},size:{en:"about 7,000 light-years across",te:"సుమారు 7,000 కాంతి సంవత్సరాల వెడల్పు"},
+ f:{en:"The smaller partner of the Large Magellanic Cloud. The two clouds tug on each other and share a bridge of gas. Both are easy to see with the eye from the southern half of the Earth.",te:"పెద్ద మాజెల్లానిక్ మేఘానికి చిన్న జోడీ. రెండు మేఘాలు ఒకదాన్ని ఒకటి లాగుతూ వాయువు వంతెనను పంచుకుంటాయి. భూమి దక్షిణ భాగం నుంచి రెండూ కంటికే సులభంగా కనిపిస్తాయి."}},
+// local group
+{id:'m31',lv:'lg',k:'spiral',col:'#ffe6c4',ra:10.68,dec:41.27,d:2500000,ago:2500000,img:H('heic2501a',"NASA, ESA, Benjamin F. Williams (UWashington), Zhuo Chen (UWashington), L. Clifton Johnson (Northwestern); Image Processing: Joseph DePasquale (STScI)"),
+ n:{en:"Andromeda Galaxy (M31)",te:"ఆండ్రోమెడా గెలాక్సీ (M31)"},t:{en:"Giant spiral galaxy, our nearest big neighbour",te:"భారీ సర్పిల గెలాక్సీ, మనకు అతి దగ్గరి పెద్ద పొరుగు"},dist:{en:"about 2.5 million light-years",te:"సుమారు 25 లక్షల కాంతి సంవత్సరాలు"},size:{en:"over 150,000 light-years across",te:"1.5 లక్షల కాంతి సంవత్సరాలకు పైగా వెడల్పు"},x:{en:"about 1 trillion stars",te:"సుమారు 1 లక్ష కోట్ల నక్షత్రాలు"},
+ f:{en:"The farthest thing most people can see with their own eyes, a faint smudge in a dark sky. This Hubble mosaic took more than 600 snapshots over 10 years. Andromeda and the Milky Way are moving toward each other and may merge billions of years from now.",te:"చాలా మంది కంటితో చూడగలిగే అతి దూరమైన వస్తువు, చీకటి ఆకాశంలో మసక మచ్చలా. ఈ హబుల్ చిత్రం కోసం 10 ఏళ్లలో 600కు పైగా ఫోటోలు తీశారు. ఆండ్రోమెడా, పాలపుంత ఒకదాని వైపు ఒకటి కదులుతున్నాయి, వందల కోట్ల ఏళ్ల తర్వాత కలిసిపోవచ్చు."}},
+{id:'m33',lv:'lg',k:'spiral3',col:'#cfe2ff',ra:23.46,dec:30.66,d:3000000,ago:3000000,img:H('heic1901a',"NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)"),
+ n:{en:"Triangulum Galaxy (M33)",te:"ట్రయాంగులం గెలాక్సీ (M33)"},t:{en:"Spiral galaxy, third largest in the Local Group",te:"సర్పిల గెలాక్సీ, లోకల్ గ్రూప్‌లో మూడవ పెద్దది"},dist:{en:"about 3 million light-years",te:"సుమారు 30 లక్షల కాంతి సంవత్సరాలు"},size:{en:"about 60,000 light-years across",te:"సుమారు 60,000 కాంతి సంవత్సరాల వెడల్పు"},x:{en:"about 40 billion stars",te:"సుమారు 4,000 కోట్ల నక్షత్రాలు"},
+ f:{en:"The smallest spiral in our group, with no bright bulge or bar at its centre. Even though it has about ten times fewer stars than the Milky Way, it makes new stars at a similar rate.",te:"మన సమూహంలో అతి చిన్న సర్పిల గెలాక్సీ, కేంద్రంలో ప్రకాశవంతమైన ఉబ్బు, కడ్డీ లేవు. పాలపుంత కంటే సుమారు పది రెట్లు తక్కువ నక్షత్రాలున్నా, దాదాపు అదే వేగంతో కొత్త నక్షత్రాలను పుట్టిస్తోంది."}},
+{id:'lgroup',lv:'lg',k:'group',col:'#9fdcff',ago:0,n:{en:"The Local Group",te:"లోకల్ గ్రూప్"},t:{en:"Our group of galaxies",te:"మన గెలాక్సీల సమూహం"},
+ dist:{en:"We are inside it",te:"మనం దీని లోపలే ఉన్నాం"},size:{en:"about 10 million light-years across",te:"సుమారు 1 కోటి కాంతి సంవత్సరాల వెడల్పు"},x:{en:"more than 80 known galaxies",te:"80కి పైగా తెలిసిన గెలాక్సీలు"},
+ f:{en:"Andromeda, the Milky Way and Triangulum are the three big members. Most of the rest are small dwarf galaxies, and new faint ones are still being found.",te:"ఆండ్రోమెడా, పాలపుంత, ట్రయాంగులం మూడు పెద్ద సభ్యులు. మిగతావి చాలావరకు చిన్న మరగుజ్జు గెలాక్సీలు, కొత్త మసకవి ఇంకా దొరుకుతూనే ఉన్నాయి."}},
+// neighbours
+{id:'cena',lv:'nb',k:'dust',col:'#ffd9a0',ra:201.37,dec:-43.02,d:12000000,ago:12000000,n:{en:"Centaurus A",te:"సెంటారస్ A"},t:{en:"Giant elliptical galaxy with a dust lane and radio jets",te:"ధూళి పట్టీ, రేడియో జెట్‌లు ఉన్న భారీ దీర్ఘవృత్తాకార గెలాక్సీ"},
+ dist:{en:"about 12 million light-years",te:"సుమారు 1.2 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"its radio lobes span about a million light-years",te:"దాని రేడియో భాగాలు సుమారు 10 లక్షల కాంతి సంవత్సరాలు విస్తరిస్తాయి"},
+ f:{en:"The nearest big galaxy with an active black hole. A dark band of dust crosses it, left over from swallowing a smaller spiral galaxy. Jets from its black hole shine brightly in radio light.",te:"చురుకైన కృష్ణబిలం ఉన్న అతి దగ్గరి పెద్ద గెలాక్సీ. ఒక చిన్న సర్పిల గెలాక్సీని మింగిన తర్వాత మిగిలిన చీకటి ధూళి పట్టీ దానిని దాటుతుంది. దాని కృష్ణబిలం నుంచి వచ్చే జెట్‌లు రేడియో కాంతిలో ప్రకాశిస్తాయి."}},
+{id:'m51',lv:'nb',k:'spiral',col:'#dfe8ff',ra:202.47,dec:47.2,d:27000000,ago:27000000,img:H('heic0506a',"NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)"),
+ n:{en:"Whirlpool Galaxy (M51)",te:"వర్ల్‌పూల్ గెలాక్సీ (M51)"},t:{en:"Grand-design spiral with a companion",te:"స్పష్టమైన సర్పిల గెలాక్సీ, తోడు గెలాక్సీతో"},dist:{en:"about 25 to 31 million light-years (studies differ)",te:"సుమారు 2.5 నుంచి 3.1 కోట్ల కాంతి సంవత్సరాలు (అధ్యయనాల మధ్య తేడా)"},size:{en:"about 60,000 light-years across",te:"సుమారు 60,000 కాంతి సంవత్సరాల వెడల్పు"},
+ f:{en:"The first galaxy in which spiral arms were seen, in 1845. The small yellow galaxy at the tip of one arm, NGC 5195, is passing behind it, and its pull helps make the arms so sharp.",te:"సర్పిల చేతులు మొదట కనిపించిన గెలాక్సీ ఇదే, 1845లో. ఒక చేయి చివర ఉన్న చిన్న పసుపు గెలాక్సీ NGC 5195 దాని వెనక నుంచి వెళ్తోంది, దాని లాగుడే చేతులను అంత స్పష్టంగా చేస్తోంది."}},
+{id:'m101',lv:'nb',k:'spiral',col:'#d9e6ff',ra:210.8,dec:54.35,d:25000000,ago:25000000,img:H('heic0602a',"European Space Agency & NASA; CFHT: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum; NOAO: G. Jacoby, B. Bohannan, M. Hanna/NOAO/AURA/NSF"),
+ n:{en:"Pinwheel Galaxy (M101)",te:"పిన్‌వీల్ గెలాక్సీ (M101)"},t:{en:"Face-on giant spiral",te:"ముఖం చూపే భారీ సర్పిల గెలాక్సీ"},dist:{en:"about 25 million light-years",te:"సుమారు 2.5 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about 170,000 light-years across",te:"సుమారు 1.7 లక్షల కాంతి సంవత్సరాల వెడల్పు"},x:{en:"at least 1 trillion stars",te:"కనీసం 1 లక్ష కోట్ల నక్షత్రాలు"},
+ f:{en:"Nearly twice as wide as our Milky Way. Its disk is so thin that Hubble can see more distant galaxies right through it. This portrait was built from 51 Hubble pictures.",te:"మన పాలపుంత కంటే దాదాపు రెట్టింపు వెడల్పు. దీని పళ్లెం ఎంత పలుచనంటే దాని గుండా దూరపు గెలాక్సీలను హబుల్ చూడగలదు. ఈ చిత్రాన్ని 51 హబుల్ ఫోటోలతో తయారు చేశారు."}},
+{id:'m104',lv:'nb',k:'sombrero',col:'#fff0d0',ra:190,dec:-11.62,d:30000000,ago:30000000,img:H('opo0328a',"NASA/ESA and The Hubble Heritage Team (STScI/AURA)"),
+ n:{en:"Sombrero Galaxy (M104)",te:"సొంబ్రెరో గెలాక్సీ (M104)"},t:{en:"Edge-on galaxy with a bright core and a dust ring",te:"ప్రకాశవంతమైన కేంద్రం, ధూళి ఉంగరం ఉన్న అంచు-వైపు గెలాక్సీ"},dist:{en:"about 30 million light-years",te:"సుమారు 3 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about 50,000 light-years across",te:"సుమారు 50,000 కాంతి సంవత్సరాల వెడల్పు"},x:{en:"mass of about 800 billion suns",te:"సుమారు 80,000 కోట్ల సూర్యుల బరువు"},
+ f:{en:"Named after the wide-brimmed Mexican hat. We see it almost exactly edge-on, so its dark dust lane cuts across a huge glowing bulge of old stars. It has features of both spiral and elliptical galaxies.",te:"వెడల్పు అంచు ఉన్న మెక్సికన్ టోపీ పేరు పెట్టారు. దాదాపు సరిగ్గా అంచు నుంచి కనిపిస్తుంది, కాబట్టి దాని చీకటి ధూళి పట్టీ పాత నక్షత్రాల భారీ ప్రకాశ ఉబ్బును దాటుతుంది. దీనిలో సర్పిల, దీర్ఘవృత్తాకార గెలాక్సీల లక్షణాలు రెండూ ఉన్నాయి."}},
+{id:'m87',lv:'nb',k:'elliptical',col:'#ffe9c8',ra:187.71,dec:12.39,d:54000000,ago:54000000,img:H('heic2411b',"NASA, ESA, STScI, Alec Lessing (Stanford University), Mike Shara (AMNH); Acknowledgment: Edward Baltz (Stanford University); Image Processing: Joseph DePasquale (STScI)"),
+ n:{en:"M87",te:"M87"},t:{en:"Giant elliptical galaxy with a black-hole jet",te:"కృష్ణబిలం జెట్ ఉన్న భారీ దీర్ఘవృత్తాకార గెలాక్సీ"},dist:{en:"about 54 million light-years",te:"సుమారు 5.4 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"jet thousands of light-years long",te:"వేల కాంతి సంవత్సరాల పొడవైన జెట్"},x:{en:"black hole of about 6.5 billion suns",te:"సుమారు 650 కోట్ల సూర్యుల కృష్ణబిలం"},
+ f:{en:"Its central black hole was the first ever photographed, by the Event Horizon Telescope in 2019. A jet of particles moving close to the speed of light shoots out from it. M87 sits at the heart of the Virgo Cluster.",te:"దీని కేంద్ర కృష్ణబిలమే మొదటిసారి ఫోటో తీసిన కృష్ణబిలం, 2019లో ఈవెంట్ హొరైజన్ టెలిస్కోప్ తీసింది. కాంతి వేగానికి దగ్గరగా కదిలే కణాల జెట్ దాని నుంచి బయటకు వస్తుంది. M87 విర్గో సమూహం గుండెలో ఉంది."}},
+{id:'antennae',lv:'nb',k:'merger',col:'#ffc4d8',ra:180.47,dec:-18.87,d:60000000,ago:60000000,img:H('heic0615a',"NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration"),
+ n:{en:"Antennae Galaxies",te:"యాంటెన్నే గెలాక్సీలు"},t:{en:"Two colliding spiral galaxies",te:"ఢీకొంటున్న రెండు సర్పిల గెలాక్సీలు"},dist:{en:"about 45 to 65 million light-years (studies differ)",te:"సుమారు 4.5 నుంచి 6.5 కోట్ల కాంతి సంవత్సరాలు (అధ్యయనాల మధ్య తేడా)"},size:{en:"tails over 300,000 light-years long",te:"3 లక్షల కాంతి సంవత్సరాలకు పైగా పొడవైన తోకలు"},
+ f:{en:"Two spirals began merging about 500 million years ago. The crash squeezes gas and sets off the birth of billions of stars, seen as bright blue clusters and pink clouds. Long tails of stars, like insect antennae, give them their name.",te:"రెండు సర్పిల గెలాక్సీలు సుమారు 50 కోట్ల ఏళ్ల క్రితం కలవడం మొదలైంది. ఈ ఢీ వాయువును నొక్కి, వందల కోట్ల నక్షత్రాల జననానికి దారి తీస్తుంది; అవి ప్రకాశవంతమైన నీలి సమూహాలు, గులాబీ మేఘాలుగా కనిపిస్తాయి. కీటకాల యాంటెన్నాల్లాంటి పొడవైన నక్షత్రాల తోకలు వాటికి ఈ పేరు ఇచ్చాయి."}},
+{id:'virgo',lv:'nb',k:'cluster',col:'#ffe2b0',ra:187,dec:12.5,d:54000000,ago:54000000,n:{en:"Virgo Cluster",te:"విర్గో సమూహం"},t:{en:"Nearest big cluster of galaxies",te:"అతి దగ్గరి పెద్ద గెలాక్సీల సమూహం"},
+ dist:{en:"about 54 million light-years",te:"సుమారు 5.4 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about 15 million light-years across",te:"సుమారు 1.5 కోట్ల కాంతి సంవత్సరాల వెడల్పు"},x:{en:"about 1,300 to 2,000 galaxies",te:"సుమారు 1,300 నుంచి 2,000 గెలాక్సీలు"},
+ f:{en:"A huge swarm of galaxies with the giant M87 at its centre. Its gravity pulls on our whole Local Group. Many of its galaxies can be seen with a backyard telescope in the constellation Virgo.",te:"భారీ M87 కేంద్రంగా ఉన్న గెలాక్సీల పెద్ద గుంపు. దీని గురుత్వం మన లోకల్ గ్రూప్ మొత్తాన్ని లాగుతుంది. కన్యా రాశిలో దీని చాలా గెలాక్సీలను ఇంటి టెలిస్కోప్‌తో చూడవచ్చు."}},
+// supercluster
+{id:'laniakea',lv:'sc',k:'lania',col:'#9fdcff',ago:0,n:{en:"Laniakea Supercluster",te:"లానియాకియా మహా సమూహం"},t:{en:"Our home supercluster",te:"మన మహా సమూహం"},
+ dist:{en:"We are inside it, near its edge",te:"మనం దీని లోపలే, అంచు దగ్గర ఉన్నాం"},size:{en:"about 520 million light-years across",te:"సుమారు 52 కోట్ల కాంతి సంవత్సరాల వెడల్పు"},x:{en:"about 100,000 galaxies",te:"సుమారు 1 లక్ష గెలాక్సీలు"},
+ f:{en:"Mapped in 2014 by following how galaxies move, like finding river basins from the flow of water. Its name is Hawaiian for 'immeasurable heaven'.",te:"గెలాక్సీలు ఎలా కదులుతున్నాయో గమనించి 2014లో దీని పటం గీశారు, నీటి ప్రవాహం నుంచి నదీ పరీవాహకాన్ని కనుక్కున్నట్టు. హవాయి భాషలో దీని అర్థం 'కొలవలేని స్వర్గం'."}},
+{id:'ga',lv:'sc',k:'glow',col:'#ff9a6b',ra:243.9,dec:-60.9,d:200000000,ago:200000000,n:{en:"Great Attractor",te:"గ్రేట్ అట్రాక్టర్"},t:{en:"Gravity centre of Laniakea",te:"లానియాకియా గురుత్వ కేంద్రం"},
+ dist:{en:"about 150 to 250 million light-years",te:"సుమారు 15 నుంచి 25 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"a region, not a single object",te:"ఒక ప్రాంతం, ఒకే వస్తువు కాదు"},
+ f:{en:"Galaxies across hundreds of millions of light-years, including ours, are drifting toward this region. It lies behind the crowded, dusty plane of the Milky Way, so it is hard to see directly.",te:"మనదితో సహా వందల కోట్ల కాంతి సంవత్సరాల మేర గెలాక్సీలు ఈ ప్రాంతం వైపు కదులుతున్నాయి. ఇది పాలపుంత ధూళి నిండిన తలం వెనక ఉంది, అందుకే నేరుగా చూడటం కష్టం."}},
+{id:'stephan',lv:'sc',k:'group5',col:'#ffd0b0',ra:339,dec:33.96,d:290000000,ago:290000000,img:W('weic2208a',ERO),
+ n:{en:"Stephan's Quintet",te:"స్టీఫెన్స్ క్వింటెట్"},t:{en:"Group of five galaxies",te:"ఐదు గెలాక్సీల సమూహం"},dist:{en:"about 290 million light-years",te:"సుమారు 29 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about one-fifth of the Moon's width in our sky",te:"మన ఆకాశంలో చంద్రుని వెడల్పులో సుమారు ఐదో వంతు"},
+ f:{en:"Four of the five galaxies are really close together and caught in a cosmic dance; the fifth is much nearer to us and only lines up by chance. Webb's picture is built from almost 1,000 separate image files and shows shock waves and a feeding black hole.",te:"ఐదింటిలో నాలుగు గెలాక్సీలు నిజంగా దగ్గరగా ఉండి ఒక విశ్వ నృత్యంలో చిక్కుకున్నాయి; ఐదవది మనకు చాలా దగ్గర, అనుకోకుండా వరుసలో కనిపిస్తుంది. వెబ్ చిత్రం దాదాపు 1,000 వేర్వేరు ఫైళ్లతో తయారైంది, షాక్ తరంగాలను, తింటున్న కృష్ణబిలాన్ని చూపిస్తుంది."}},
+{id:'cartwheel',lv:'sc',k:'ring',col:'#ffb8a0',ra:9.42,dec:-33.72,d:500000000,ago:500000000,img:W('weic2211a',ERO),
+ n:{en:"Cartwheel Galaxy",te:"కార్ట్‌వీల్ గెలాక్సీ"},t:{en:"Ring galaxy made by a collision",te:"ఢీ వల్ల ఏర్పడిన ఉంగరం గెలాక్సీ"},dist:{en:"about 500 million light-years",te:"సుమారు 50 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about 150,000 light-years across",te:"సుమారు 1.5 లక్షల కాంతి సంవత్సరాల వెడల్పు"},
+ f:{en:"About 400 million years ago a smaller galaxy shot through a large spiral. The crash sent rings rippling outward like a stone dropped in a pond, and new stars light up as the rings expand.",te:"సుమారు 40 కోట్ల ఏళ్ల క్రితం ఒక చిన్న గెలాక్సీ పెద్ద సర్పిల గెలాక్సీ గుండా దూసుకెళ్లింది. చెరువులో రాయి పడినట్టు ఆ ఢీ ఉంగరాలను బయటికి పంపింది; ఉంగరాలు విస్తరించే కొద్దీ కొత్త నక్షత్రాలు వెలుగుతాయి."}},
+// cosmic web
+{id:'hoag',lv:'web',k:'ring',col:'#a8c8ff',ra:229.31,dec:21.59,d:600000000,ago:600000000,img:H('opo0221a',"NASA/ESA and The Hubble Heritage Team (STScI/AURA)"),
+ n:{en:"Hoag's Object",te:"హోగ్స్ ఆబ్జెక్ట్"},t:{en:"Nearly perfect ring galaxy",te:"దాదాపు పరిపూర్ణ ఉంగరం గెలాక్సీ"},dist:{en:"about 550 to 600 million light-years",te:"సుమారు 55 నుంచి 60 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about 120,000 light-years across",te:"సుమారు 1.2 లక్షల కాంతి సంవత్సరాల వెడల్పు"},
+ f:{en:"A ring of hot blue stars circles a yellow ball of old stars with an almost empty gap between. How it formed is still a mystery. Look in the gap: another, more distant ring galaxy is visible through it.",te:"వేడి నీలి నక్షత్రాల ఉంగరం పాత నక్షత్రాల పసుపు బంతి చుట్టూ ఉంది, మధ్యలో దాదాపు ఖాళీ. ఇది ఎలా ఏర్పడిందో ఇంకా రహస్యమే. ఖాళీలో చూడండి: దాని గుండా మరింత దూరపు ఇంకో ఉంగరం గెలాక్సీ కనిపిస్తుంది."}},
+{id:'bootes',lv:'web',k:'void',col:'#6f8aa8',ra:218,dec:46,d:700000000,ago:700000000,n:{en:"Boötes Void",te:"బూటీస్ శూన్యం"},t:{en:"Giant empty region of space",te:"అంతరిక్షంలో భారీ ఖాళీ ప్రాంతం"},
+ dist:{en:"about 700 million light-years",te:"సుమారు 70 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about 330 million light-years across",te:"సుమారు 33 కోట్ల కాంతి సంవత్సరాల వెడల్పు"},x:{en:"only about 60 galaxies found inside",te:"లోపల సుమారు 60 గెలాక్సీలే దొరికాయి"},
+ f:{en:"A sphere so big that, at a normal density, it would hold thousands of galaxies. Voids like this are the empty bubbles of the cosmic web, and they cover most of the volume of space.",te:"సాధారణ సాంద్రతలో వేల గెలాక్సీలు పట్టేంత పెద్ద గోళం. ఇలాంటి శూన్యాలే విశ్వ జాలంలోని ఖాళీ బుడగలు, అంతరిక్ష ఘనపరిమాణంలో ఎక్కువ భాగం ఇవే."}},
+{id:'sloan',lv:'web',k:'wall',col:'#b8d4ff',ra:195,dec:3,d:1000000000,ago:1000000000,n:{en:"Sloan Great Wall",te:"స్లోన్ గ్రేట్ వాల్"},t:{en:"Giant wall of galaxies",te:"గెలాక్సీల భారీ గోడ"},
+ dist:{en:"about 1 billion light-years",te:"సుమారు 100 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about 1.4 billion light-years long",te:"సుమారు 140 కోట్ల కాంతి సంవత్సరాల పొడవు"},
+ f:{en:"Found in 2003 by the Sloan Digital Sky Survey, which mapped millions of galaxies. It is one of the largest structures known: a thick sheet of galaxies stretched along the cosmic web.",te:"లక్షలాది గెలాక్సీల పటం గీసిన స్లోన్ డిజిటల్ స్కై సర్వే 2003లో దీన్ని కనుగొంది. తెలిసిన అతి పెద్ద నిర్మాణాల్లో ఇది ఒకటి: విశ్వ జాలం వెంట సాగిన గెలాక్సీల మందపాటి పొర."}},
+{id:'q3c273',lv:'web',k:'quasar',col:'#cfe8ff',ra:187.28,dec:2.05,d:2500000000,ago:2500000000,img:H('potw1346a',"ESA/Hubble & NASA"),
+ n:{en:"Quasar 3C 273",te:"క్వాసార్ 3C 273"},t:{en:"Quasar, a feeding supermassive black hole",te:"క్వాసార్, తింటున్న అతిభారీ కృష్ణబిలం"},dist:{en:"about 2.5 billion light-years",te:"సుమారు 250 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"jet about 200,000 light-years long",te:"సుమారు 2 లక్షల కాంతి సంవత్సరాల జెట్"},
+ f:{en:"The first quasar ever identified, in 1963. Gas falling into its black hole shines thousands of times brighter than all the stars of a whole galaxy, so bright that it outshines its own host galaxy.",te:"మొదటిసారి గుర్తించిన క్వాసార్ ఇదే, 1963లో. దాని కృష్ణబిలంలో పడే వాయువు ఒక గెలాక్సీలోని నక్షత్రాలన్నింటి కంటే వేల రెట్లు ఎక్కువగా ప్రకాశిస్తుంది, తన గెలాక్సీనే మసకబారేలా చేస్తుంది."}},
+{id:'pandora',lv:'web',k:'cluster',col:'#ffe0b0',ra:3.58,dec:-30.38,d:3500000000,ago:3500000000,img:W('weic2305a',"NASA, ESA, CSA, I. Labbé (Swinburne University of Technology), R. Bezanson (University of Pittsburgh), A. Pagan (STScI)"),
+ n:{en:"Pandora's Cluster (Abell 2744)",te:"పండోరాస్ క్లస్టర్ (ఏబెల్ 2744)"},t:{en:"Three galaxy clusters merging into one",te:"ఒక్కటిగా కలుస్తున్న మూడు గెలాక్సీ సమూహాలు"},dist:{en:"about 3.5 billion light-years",te:"సుమారు 350 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"about 50,000 light sources in Webb's picture",te:"వెబ్ చిత్రంలో సుమారు 50,000 కాంతి మూలాలు"},
+ f:{en:"Three already-huge clusters are coming together to form a megacluster. Its mass bends space so much that it works like a giant magnifying glass, showing galaxies far behind it.",te:"ఇప్పటికే భారీగా ఉన్న మూడు సమూహాలు కలిసి ఒక మెగా సమూహంగా మారుతున్నాయి. దాని ద్రవ్యరాశి అంతరిక్షాన్ని ఎంతగా వంచుతుందంటే, ఒక భారీ భూతద్దంలా పని చేసి దాని వెనక దూరపు గెలాక్సీలను చూపిస్తుంది."}},
+{id:'bullet',lv:'web',k:'bullet',col:'#ff9ad0',ra:104.6,dec:-55.95,d:3800000000,ago:3800000000,n:{en:"Bullet Cluster",te:"బుల్లెట్ క్లస్టర్"},t:{en:"Two colliding galaxy clusters",te:"ఢీకొన్న రెండు గెలాక్సీ సమూహాలు"},
+ dist:{en:"about 3.7 to 3.8 billion light-years",te:"సుమారు 370 నుంచి 380 కోట్ల కాంతి సంవత్సరాలు"},size:{en:"a smaller cluster passed through a bigger one",te:"చిన్న సమూహం పెద్దదాని గుండా దూసుకెళ్లింది"},
+ f:{en:"When the clusters crashed, their hot gas slowed down in the middle while most of the mass, measured by how it bends light, kept going. This separation, published in 2006, is one of the strongest pieces of evidence for dark matter.",te:"సమూహాలు ఢీకొన్నప్పుడు వాటి వేడి వాయువు మధ్యలో నెమ్మదించింది, కానీ కాంతిని వంచే తీరుతో కొలిచిన ద్రవ్యరాశిలో ఎక్కువ భాగం ముందుకు సాగిపోయింది. 2006లో ప్రచురించిన ఈ విభజన డార్క్ మ్యాటర్‌కు అత్యంత బలమైన ఆధారాల్లో ఒకటి."}},
+{id:'smacs',lv:'web',k:'deep',col:'#ffd8a0',ra:110.8,dec:-73.45,d:4600000000,ago:4600000000,img:W('weic2209a',ERO),
+ n:{en:"Webb's First Deep Field (SMACS 0723)",te:"వెబ్ మొదటి డీప్ ఫీల్డ్ (SMACS 0723)"},t:{en:"Galaxy cluster acting as a lens",te:"భూతద్దంలా పనిచేసే గెలాక్సీ సమూహం"},dist:{en:"seen as it was 4.6 billion years ago",te:"460 కోట్ల ఏళ్ల క్రితం ఉన్నట్టు కనిపిస్తుంది"},size:{en:"a patch of sky the size of a grain of sand held at arm's length",te:"చేయి చాచి పట్టుకున్న ఇసుక రేణువంత ఆకాశ భాగం"},
+ f:{en:"Webb's first full-colour image, July 2022. Thousands of galaxies fill this tiny patch. The orange arcs are much more distant galaxies stretched by the cluster's gravity; some appear twice.",te:"వెబ్ మొదటి పూర్తి రంగుల చిత్రం, జూలై 2022. ఈ చిన్న భాగంలో వేల గెలాక్సీలు నిండి ఉన్నాయి. నారింజ వంపులు సమూహం గురుత్వం వల్ల సాగిన చాలా దూరపు గెలాక్సీలు; కొన్ని రెండుసార్లు కనిపిస్తాయి."}},
+// observable universe
+{id:'hudf',lv:'obs',k:'deep',col:'#ffffff',ra:53.16,dec:-27.79,d:13000000000,ago:13000000000,img:H('heic0406a',"NASA, ESA, and S. Beckwith (STScI) and the HUDF Team"),
+ n:{en:"Hubble Ultra Deep Field",te:"హబుల్ అల్ట్రా డీప్ ఫీల్డ్"},t:{en:"Deep view into the early universe",te:"ప్రారంభ విశ్వంలోకి లోతైన చూపు"},dist:{en:"galaxies up to about 13 billion light-years",te:"సుమారు 1,300 కోట్ల కాంతి సంవత్సరాల వరకు గెలాక్సీలు"},size:{en:"one-tenth of the Moon's width in our sky",te:"మన ఆకాశంలో చంద్రుని వెడల్పులో పదో వంతు"},x:{en:"nearly 10,000 galaxies",te:"దాదాపు 10,000 గెలాక్సీలు"},
+ f:{en:"Hubble stared at a nearly empty-looking patch of sky for 11.3 days in total, in 2003 and 2004. Almost every dot and smudge here is a whole galaxy.",te:"దాదాపు ఖాళీగా కనిపించే ఆకాశ భాగాన్ని హబుల్ 2003, 2004లో మొత్తం 11.3 రోజులు చూసింది. ఇక్కడి దాదాపు ప్రతి చుక్క, మచ్చ ఒక పూర్తి గెలాక్సీ."}},
+{id:'xdf',lv:'obs',k:'deep',col:'#ffe8c8',ra:53.16,dec:-27.79,d:13200000000,ago:13200000000,img:H('heic1214a',"NASA, ESA, G. Illingworth, D. Magee, and P. Oesch (University of California, Santa Cruz), R. Bouwens (Leiden University), and the HUDF09 Team"),
+ n:{en:"Hubble eXtreme Deep Field",te:"హబుల్ ఎక్స్‌ట్రీమ్ డీప్ ఫీల్డ్"},t:{en:"Ten years of Hubble on one tiny patch",te:"ఒక చిన్న భాగంపై హబుల్ పదేళ్ల చూపు"},dist:{en:"reaches back about 13.2 billion years",te:"సుమారు 1,320 కోట్ల ఏళ్ల వెనక్కి చూస్తుంది"},size:{en:"smaller than the Ultra Deep Field",te:"అల్ట్రా డీప్ ఫీల్డ్ కంటే చిన్నది"},x:{en:"about 5,500 galaxies",te:"సుమారు 5,500 గెలాక్సీలు"},
+ f:{en:"Made by combining about 2,000 Hubble images taken over ten years, with over two million seconds of exposure. Some of its galaxies existed only about 450 million years after the Big Bang.",te:"పదేళ్లలో తీసిన సుమారు 2,000 హబుల్ చిత్రాలను, 20 లక్షల సెకన్లకు పైగా ఎక్స్‌పోజర్‌తో కలిపి తయారు చేశారు. దీనిలోని కొన్ని గెలాక్సీలు బిగ్ బ్యాంగ్ తర్వాత కేవలం సుమారు 45 కోట్ల ఏళ్లకే ఉన్నాయి."}},
+{id:'momz14',lv:'obs',k:'baby',col:'#ff8aa0',ra:150.1,dec:2.2,d:13500000000,ago:13500000000,n:{en:"MoM-z14",te:"MoM-z14"},t:{en:"Most distant galaxy confirmed (record set in 2025–26)",te:"ధృవీకరించిన అతి దూరపు గెలాక్సీ (2025–26 రికార్డు)"},
+ dist:{en:"seen as it was 280 million years after the Big Bang",te:"బిగ్ బ్యాంగ్ తర్వాత 28 కోట్ల ఏళ్లకు ఉన్నట్టు కనిపిస్తుంది"},size:{en:"tiny and compact, a baby galaxy",te:"చిన్నది, దట్టమైనది, ఒక పసి గెలాక్సీ"},x:{en:"redshift 14.44",te:"రెడ్‌షిఫ్ట్ 14.44"},
+ f:{en:"Webb confirmed its distance with a spectrum; the result was published in January 2026. Its light has travelled for about 13.5 billion years. Webb keeps breaking such records, so a newer one may already exist.",te:"వెబ్ వర్ణపటంతో దీని దూరాన్ని ధృవీకరించింది; ఫలితం జనవరి 2026లో ప్రచురితమైంది. దీని కాంతి సుమారు 1,350 కోట్ల ఏళ్లు ప్రయాణించింది. వెబ్ ఇలాంటి రికార్డులను పదే పదే బద్దలు కొడుతోంది, కాబట్టి కొత్తది ఇప్పటికే ఉండవచ్చు."}},
+{id:'cmb',lv:'obs',k:'cmb',col:'#ff9a6b',ago:13800000000,n:{en:"Cosmic microwave background",te:"కాస్మిక్ మైక్రోవేవ్ బ్యాక్‌గ్రౌండ్"},t:{en:"The oldest light in the universe",te:"విశ్వంలో అతి పురాతన కాంతి"},
+ dist:{en:"the edge of what we can see",te:"మనం చూడగల దాని అంచు"},size:{en:"fills the whole sky",te:"ఆకాశం మొత్తం నిండి ఉంటుంది"},x:{en:"temperature 2.725 K, just above absolute zero",te:"ఉష్ణోగ్రత 2.725 K, పరమ శూన్యానికి కొంచెం పైన"},
+ f:{en:"Light released about 380,000 years after the Big Bang, when the universe first became transparent. It has been stretched into microwaves. The COBE, WMAP and Planck satellites mapped its tiny hot and cold spots, the seeds of all galaxies.",te:"బిగ్ బ్యాంగ్ తర్వాత సుమారు 3.8 లక్షల ఏళ్లకు, విశ్వం మొదటిసారి పారదర్శకంగా మారినప్పుడు విడుదలైన కాంతి. అది సాగి మైక్రోవేవ్‌లుగా మారింది. COBE, WMAP, ప్లాంక్ ఉపగ్రహాలు దాని చిన్న వేడి, చల్లని మచ్చల పటం గీశాయి; అవే అన్ని గెలాక్సీలకు విత్తనాలు."}},
+{id:'universe',lv:'obs',k:'sphere',col:'#9fdcff',ago:0,n:{en:"The observable universe",te:"గమనించగల విశ్వం"},t:{en:"All we can ever see from here",te:"ఇక్కడి నుంచి మనం చూడగలిగేదంతా"},
+ dist:{en:"we are at its centre (every observer is)",te:"మనం దీని కేంద్రంలో ఉన్నాం (ప్రతి పరిశీలకుడూ అంతే)"},size:{en:"about 93 billion light-years across",te:"సుమారు 9,300 కోట్ల కాంతి సంవత్సరాల వెడల్పు"},x:{en:"age about 13.8 billion years; estimates range from hundreds of billions to about 2 trillion galaxies",te:"వయసు సుమారు 1,380 కోట్ల ఏళ్లు; గెలాక్సీల అంచనా వేల కోట్ల నుంచి సుమారు 2 లక్షల కోట్ల వరకు"},
+ f:{en:"The universe is 13.8 billion years old, yet the edge is about 46 billion light-years away in every direction, because space has kept expanding while the light was travelling. The whole universe is probably much bigger than the part we can see.",te:"విశ్వం వయసు 1,380 కోట్ల ఏళ్లు, అయినా అంచు ప్రతి దిశలో సుమారు 4,600 కోట్ల కాంతి సంవత్సరాల దూరంలో ఉంది, ఎందుకంటే కాంతి ప్రయాణిస్తున్నప్పుడు అంతరిక్షం విస్తరిస్తూనే ఉంది. మొత్తం విశ్వం మనం చూడగల భాగం కంటే చాలా పెద్దది కావచ్చు."}}
+];
+
+// ---------- other universes (theories) ----------
+const THEORY=[
+ {st:'part',n:{en:"Space beyond our horizon",te:"మన క్షితిజం దాటిన అంతరిక్షం"},s:{en:"Very likely, but can never be seen",te:"చాలావరకు నిజమే, కానీ ఎప్పటికీ చూడలేం"},
+  p:{en:"Measurements show space is very nearly flat, which suggests it continues far beyond the 93 billion light-years we can see. Those regions follow the same laws of physics; they are simply too far for their light to reach us.",te:"అంతరిక్షం దాదాపు సమతలంగా ఉందని కొలతలు చూపిస్తున్నాయి, అంటే మనం చూడగల 9,300 కోట్ల కాంతి సంవత్సరాలకు మించి అది కొనసాగుతుందని సూచన. ఆ ప్రాంతాలు అవే భౌతిక నియమాలను పాటిస్తాయి; వాటి కాంతి మనను చేరలేనంత దూరంలో ఉన్నాయి అంతే."},w:{en:"Based on Planck and WMAP data",te:"ప్లాంక్, WMAP డేటా ఆధారంగా"}},
+ {st:'none',n:{en:"Bubble universes (eternal inflation)",te:"బుడగ విశ్వాలు (శాశ్వత ఇన్‌ఫ్లేషన్)"},s:{en:"Not observed",te:"కనిపించలేదు"},
+  p:{en:"If the super-fast expansion just after the Big Bang (inflation) never stops everywhere, new 'bubble' universes could keep forming, each possibly with different properties. Scientists searched the CMB for marks of a bubble collision and found none.",te:"బిగ్ బ్యాంగ్ తర్వాతి అతి వేగవంతమైన విస్తరణ (ఇన్‌ఫ్లేషన్) అన్ని చోట్లా ఆగకపోతే, కొత్త 'బుడగ' విశ్వాలు పుడుతూనే ఉండవచ్చు, ఒక్కోటి వేర్వేరు లక్షణాలతో. బుడగలు ఢీకొన్న గుర్తుల కోసం శాస్త్రవేత్తలు CMBలో వెతికారు, ఏమీ దొరకలేదు."},w:{en:"Ideas of Andrei Linde, Alexander Vilenkin and others, 1980s",te:"ఆండ్రీ లిండే, అలెగ్జాండర్ విలెంకిన్ మొదలైనవారి ఆలోచనలు, 1980లు"}},
+ {st:'none',n:{en:"Many worlds (quantum)",te:"అనేక ప్రపంచాలు (క్వాంటం)"},s:{en:"An interpretation, not testable so far",te:"ఒక వ్యాఖ్యానం, ఇంతవరకు పరీక్షించలేనిది"},
+  p:{en:"In quantum physics a particle can be in several states at once. One reading says every possible outcome really happens, each in its own branch of reality. It predicts the same lab results as other readings, so experiments cannot yet tell them apart.",te:"క్వాంటం భౌతికశాస్త్రంలో ఒక కణం ఒకేసారి అనేక స్థితుల్లో ఉండవచ్చు. ఒక వ్యాఖ్యానం ప్రకారం సాధ్యమైన ప్రతి ఫలితం నిజంగా జరుగుతుంది, ఒక్కోటి తన సొంత వాస్తవ శాఖలో. ఇతర వ్యాఖ్యానాల్లాగే అవే ప్రయోగ ఫలితాలను అంచనా వేస్తుంది, కాబట్టి ప్రయోగాలు వాటిని ఇంకా వేరు చేయలేవు."},w:{en:"Hugh Everett, 1957",te:"హ్యూ ఎవెరెట్, 1957"}},
+ {st:'none',n:{en:"String theory landscape",te:"స్ట్రింగ్ థియరీ ల్యాండ్‌స్కేప్"},s:{en:"Not observed",te:"కనిపించలేదు"},
+  p:{en:"String theory allows a huge number of possible universes, often quoted as 10 to the power 500, each with different particles and forces. String theory itself has not yet been confirmed by any experiment.",te:"స్ట్రింగ్ థియరీ చాలా పెద్ద సంఖ్యలో సాధ్యమైన విశ్వాలను అనుమతిస్తుంది, తరచుగా 10 ఘాతం 500 అని చెబుతారు, ఒక్కోదానిలో వేర్వేరు కణాలు, బలాలు. స్ట్రింగ్ థియరీనే ఇంతవరకు ఏ ప్రయోగంతోనూ ధృవీకరించలేదు."},w:{en:"Developed in the 2000s",te:"2000లలో అభివృద్ధి చెందింది"}},
+ {st:'none',n:{en:"Cyclic universe",te:"చక్రీయ విశ్వం"},s:{en:"Not observed; claims disputed",te:"కనిపించలేదు; వాదనలు వివాదాస్పదం"},
+  p:{en:"Maybe our Big Bang was not the first: the universe could go through endless cycles, each ending and starting a new one. Some researchers claimed traces of an earlier cycle in the CMB, but other teams did not confirm them.",te:"మన బిగ్ బ్యాంగ్ మొదటిది కాకపోవచ్చు: విశ్వం అంతులేని చక్రాల గుండా వెళ్తూ, ఒక్కోటి ముగిసి కొత్తది మొదలవుతుండవచ్చు. మునుపటి చక్రం గుర్తులు CMBలో ఉన్నాయని కొందరు చెప్పారు, కానీ ఇతర బృందాలు వాటిని ధృవీకరించలేదు."},w:{en:"Roger Penrose; Paul Steinhardt and Neil Turok",te:"రోజర్ పెన్‌రోజ్; పాల్ స్టెయిన్‌హార్డ్, నీల్ టురోక్"}},
+ {st:'none',n:{en:"Brane worlds",te:"బ్రేన్ ప్రపంచాలు"},s:{en:"Not observed",te:"కనిపించలేదు"},
+  p:{en:"Our universe might be a 3D 'membrane' floating in a space with more dimensions, with other membranes nearby. Particle colliders such as the Large Hadron Collider have looked for signs of extra dimensions and found none so far.",te:"మన విశ్వం ఎక్కువ కొలతలున్న అంతరిక్షంలో తేలే 3D 'పొర' కావచ్చు, దగ్గరలో ఇతర పొరలు ఉండవచ్చు. లార్జ్ హాడ్రాన్ కొలైడర్ వంటి కణ యంత్రాలు అదనపు కొలతల గుర్తుల కోసం వెతికాయి, ఇంతవరకు ఏమీ దొరకలేదు."},w:{en:"Lisa Randall, Raman Sundrum and others, 1999",te:"లీసా రాండాల్, రామన్ సుంద్రమ్ మొదలైనవారు, 1999"}}
+];
+
+// ---------- words ----------
+const T={en:{title:"Cosmic atlas",sub:"Fly from our Milky Way to the edge of the observable universe. Drag to turn, pinch or scroll to zoom, tap any name.",hint:"Drag to turn · pinch to zoom · tap a name",
+ list:"In this view",real:"Real photo",ill:"Illustration",illnote:"Illustration made by Phisox from real measurements, not a photo.",dist:"Distance",size:"Size",light:"When this light left",more:"Also",source:"Source",credit:"Photo",you:"You are here",sun:"Sun",
+ th_warn:"No one has ever seen another universe. Everything here is a scientific idea, not a discovery. Each card says honestly what evidence exists.",
+ foot:"Photos: NASA, ESA, CSA, STScI and the Hubble and Webb teams, under their credit lines. Drawings marked \"Illustration\" are made by Phisox from real measurements; they are not photos. Distances are best current estimates and some differ between studies.",
+ e0:"It is around us right now.",e1:"Modern humans already lived in Africa.",e2:"Our early human ancestors walked in Africa; modern humans did not exist yet.",e3:"No humans yet; early apes lived in forests.",e4:"Around the time the dinosaurs died out.",e5:"Dinosaurs ruled the Earth.",e6:"Before the dinosaurs; early reptiles and giant insects.",e7:"Early animals with shells and eyes filled the seas.",e8:"Only simple life lived in the oceans.",e9:"Only microbes lived on Earth.",e10:"The Earth and the Sun did not exist yet.",e11:"Long before the Earth: the universe was young."},
+te:{title:"విశ్వ అట్లాస్",sub:"మన పాలపుంత నుంచి గమనించగల విశ్వం అంచు వరకు ప్రయాణించండి. తిప్పడానికి లాగండి, జూమ్ కోసం పించ్ చేయండి, ఏ పేరునైనా నొక్కండి.",hint:"తిప్పడానికి లాగండి · జూమ్‌కు పించ్ · పేరు నొక్కండి",
+ list:"ఈ దృశ్యంలో",real:"నిజమైన ఫోటో",ill:"చిత్రణ",illnote:"నిజమైన కొలతల ఆధారంగా Phisox గీసిన చిత్రణ, ఫోటో కాదు.",dist:"దూరం",size:"పరిమాణం",light:"ఈ కాంతి బయలుదేరినప్పుడు",more:"ఇంకా",source:"మూలం",credit:"ఫోటో",you:"మీరు ఇక్కడ",sun:"సూర్యుడు",
+ th_warn:"వేరే విశ్వాన్ని ఇంతవరకు ఎవరూ చూడలేదు. ఇక్కడ ఉన్నవన్నీ శాస్త్రీయ ఆలోచనలు, ఆవిష్కరణలు కావు. ఏ ఆధారం ఉందో ప్రతి కార్డు నిజాయితీగా చెబుతుంది.",
+ foot:"ఫోటోలు: NASA, ESA, CSA, STScI, హబుల్, వెబ్ బృందాలు, వాటి క్రెడిట్ లైన్లతో. \"చిత్రణ\" అని ఉన్నవి నిజమైన కొలతల ఆధారంగా Phisox గీసినవి; అవి ఫోటోలు కావు. దూరాలు ప్రస్తుత ఉత్తమ అంచనాలు, కొన్ని అధ్యయనాల మధ్య తేడాగా ఉంటాయి.",
+ e0:"ఇది ఇప్పుడు మన చుట్టూనే ఉంది.",e1:"ఆధునిక మానవులు అప్పటికే ఆఫ్రికాలో జీవించారు.",e2:"మన తొలి మానవ పూర్వీకులు ఆఫ్రికాలో నడిచారు; ఆధునిక మానవులు ఇంకా పుట్టలేదు.",e3:"మానవులు ఇంకా లేరు; తొలి కోతి జాతులు అడవుల్లో జీవించాయి.",e4:"డైనోసార్లు అంతరించిపోయిన సమయానికి దగ్గరగా.",e5:"భూమిని డైనోసార్లు ఏలుతున్నాయి.",e6:"డైనోసార్లకు ముందు; తొలి సరీసృపాలు, భారీ కీటకాలు.",e7:"పెంకులు, కళ్లు ఉన్న తొలి జంతువులు సముద్రాలను నింపాయి.",e8:"సముద్రాల్లో సాధారణ జీవులు మాత్రమే ఉన్నాయి.",e9:"భూమిపై సూక్ష్మజీవులు మాత్రమే ఉన్నాయి.",e10:"భూమి, సూర్యుడు ఇంకా పుట్టలేదు.",e11:"భూమికి ఎంతో ముందు: విశ్వం చిన్న వయసులో ఉంది."}};
+let lang='en';
+try{const s=localStorage.getItem('ca-lang');if(s)lang=s;else{const px=JSON.parse(localStorage.getItem('phisox')||'null');if(px&&px.lang==='te')lang='te'}}catch(e){}
+const tr=k=>(T[lang][k]!==undefined?T[lang][k]:T.en[k]);
+const L=o=>o?(o[lang]||o.en):'';
+function epoch(a){if(!a)return tr('e0');if(a<300000)return tr('e1');if(a<4e6)return tr('e2');if(a<4e7)return tr('e3');if(a<7e7)return tr('e4');if(a<2.3e8)return tr('e5');if(a<4e8)return tr('e6');if(a<5.4e8)return tr('e7');if(a<1e9)return tr('e8');if(a<4.6e9)return tr('e9');if(a<1e10)return tr('e10');return tr('e11')}
+
+// ---------- seeded random ----------
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r())}
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]}
+
+// ---------- drawings (2D canvas) used for sprites and for objects without a photo ----------
+function drawKind(o,W=512,Hh=320){
+ const cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const c=cv.getContext('2d');const r=rng(hash(o.id));
+ c.fillStyle='#000';c.fillRect(0,0,W,Hh);
+ for(let i=0;i<260;i++){const a=r()*0.8;c.fillStyle=`rgba(255,255,255,${a*a})`;c.fillRect(r()*W,r()*Hh,r()<.1?2:1,r()<.1?2:1)}
+ const [R,G,B]=hex2rgb(o.col||'#ffffff');const cx=W/2,cy=Hh/2,S=Math.min(W,Hh)*0.42;
+ c.globalCompositeOperation='lighter';
+ const dot=(x,y,s,a,col)=>{const g=c.createRadialGradient(x,y,0,x,y,s);g.addColorStop(0,col.replace('A',a));g.addColorStop(1,col.replace('A',0));c.fillStyle=g;c.fillRect(x-s,y-s,2*s,2*s)};
+ const glow=(x,y,s,a,rgb)=>dot(x,y,s,a,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},A)`);
+ const k=o.k;
+ if(['spiral','spiral3','barred'].includes(k)){const arms=k==='spiral3'?3:k==='barred'?4:2,tilt=k==='spiral'?0.55:0.8;
+  glow(cx,cy,S*.9,.18,[R,G,B]);
+  for(let i=0;i<5200;i++){const arm=i%arms,t=Math.pow(r(),.7)*3.2,ang=t*1.9+arm*6.2832/arms+gauss(r)*.28,rad=S*(.12+t/3.6)+gauss(r)*S*.04;
+   let x=Math.cos(ang)*rad,y=Math.sin(ang)*rad*tilt;const blue=r()<.5;const col=blue?[150,190,255]:[R,G,B];
+   if(r()<.08){glow(cx+x,cy+y,3+r()*4,.5,[255,120,170])}else{c.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},${.25+r()*.5})`;c.fillRect(cx+x,cy+y,1.4,1.4)}}
+  if(k==='barred'){for(let i=0;i<900;i++){const x=gauss(r)*S*.28,y=gauss(r)*S*.06;c.fillStyle=`rgba(255,220,170,.5)`;c.fillRect(cx+x,cy+y,1.5,1.5)}}
+  glow(cx,cy,S*.32,.9,[255,236,200]);glow(cx,cy,S*.1,1,[255,255,240])}
+ else if(k==='elliptical'||k==='cluster'||k==='group'){
+  if(k==='elliptical'){glow(cx,cy,S*1.1,.35,[R,G,B]);glow(cx,cy,S*.55,.7,[255,236,205]);glow(cx,cy,S*.15,1,[255,250,235]);
+   for(let i=0;i<70;i++){const a=r()*6.28,d=S*(.3+r()*.9);glow(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.8,1.5+r()*1.5,.8,[255,235,210])}
+   if(o.id==='m87'){for(let i=0;i<60;i++){const t=i/60;glow(cx+t*S*.9,cy-t*S*.32,4+3*r(),.35,[160,200,255])}}}
+  else{const n=k==='group'?9:60;for(let i=0;i<n;i++){const x=cx+gauss(r)*S*.55,y=cy+gauss(r)*S*.35,s=k==='group'?(i<3?S*.22:S*.07):(i<3?S*.2:4+r()*10);glow(x,y,s,.85,i%4?[255,226,180]:[200,220,255]);glow(x,y,s*.25,1,[255,250,235])}
+   if(k==='cluster')glow(cx,cy,S*1.1,.12,[180,140,255])}}
+ else if(k==='irregular'||k==='dwarf'){for(let i=0,N=(k==='dwarf'?1400:3200);i<N;i++){const x=gauss(r)*S*(k==='dwarf'?.5:.55)+(r()<.3?S*.3:0),y=gauss(r)*S*.28;c.fillStyle=`rgba(${R},${G},${B},${.3+r()*.5})`;c.fillRect(cx+x,cy+y,1.5,1.5);if(r()<.02)glow(cx+x,cy+y,4+r()*6,.6,[255,110,160])}glow(cx,cy,S*.5,.25,[R,G,B])}
+ else if(k==='dust'||k==='sombrero'){glow(cx,cy,S*1.05,.5,[255,220,170]);glow(cx,cy,S*.45,.9,[255,240,210]);
+  c.globalCompositeOperation='source-over';c.save();c.translate(cx,cy);c.rotate(k==='dust'?-.5:0);c.fillStyle='rgba(30,14,6,.88)';c.beginPath();c.ellipse(0,0,S*1.05,S*(k==='dust'?.16:.09),0,0,6.28);c.fill();c.fillStyle='rgba(60,30,12,.6)';c.beginPath();c.ellipse(0,0,S*1.12,S*(k==='dust'?.22:.13),0,0,6.28);c.fill();c.restore();c.globalCompositeOperation='lighter';
+  if(k==='dust'){for(let i=0;i<50;i++){const t=i/50;glow(cx+t*S*.2,cy-t*S*1.1,5,.25,[170,200,255]);glow(cx-t*S*.2,cy+t*S*1.1,5,.25,[170,200,255])}}}
+ else if(k==='merger'){for(const [ox,oy,rot] of [[-.25,-.05,.4],[.25,.08,-.5]]){for(let i=0;i<2400;i++){const t=r()*3,ang=t*2+rot*6+gauss(r)*.3,rad=S*(.05+t/5);c.fillStyle=`rgba(${r()<.5?'160,200,255':'255,210,170'},${.3+r()*.4})`;c.fillRect(cx+ox*S*2+Math.cos(ang)*rad,cy+oy*S*2+Math.sin(ang)*rad*.6,1.4,1.4);if(r()<.03)glow(cx+ox*S*2+Math.cos(ang)*rad,cy+oy*S*2+Math.sin(ang)*rad*.6,3+r()*5,.6,[255,120,170])}glow(cx+ox*S*2,cy+oy*S*2,S*.14,.9,[255,230,190])}
+  for(let i=0;i<900;i++){const t=r();c.fillStyle='rgba(180,200,255,.35)';c.fillRect(cx-S*.5-t*S*1.1+gauss(r)*6,cy-S*.2-Math.sin(t*3)*S*.5,1.2,1.2);c.fillRect(cx+S*.5+t*S*1.1+gauss(r)*6,cy+S*.2+Math.sin(t*3)*S*.5,1.2,1.2)}}
+ else if(k==='ring'){glow(cx,cy,S*.22,.95,[255,226,170]);for(let i=0;i<4200;i++){const a=r()*6.28,rad=S*(.85+gauss(r)*.07);c.fillStyle=`rgba(${R},${G},${B},${.3+r()*.5})`;c.fillRect(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*.8,1.4,1.4);if(r()<.02)glow(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*.8,4+r()*5,.55,[150,190,255])}}
+ else if(k==='group5'){const P=[[-.5,-.3],[-.15,-.45],[.1,.05],[.35,-.1],[-.4,.35]];P.forEach(([x,y],i)=>{glow(cx+x*S*1.4,cy+y*S*1.2,S*(i===4?.3:.22),.85,i===4?[180,210,255]:[255,220,180]);glow(cx+x*S*1.4,cy+y*S*1.2,S*.06,1,[255,250,235])})}
+ else if(k==='quasar'){glow(cx,cy,S*.5,.5,[170,210,255]);glow(cx,cy,S*.12,1,[255,255,255]);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.2;c.beginPath();c.moveTo(cx-S*.5,cy);c.lineTo(cx+S*.5,cy);c.moveTo(cx,cy-S*.5);c.lineTo(cx,cy+S*.5);c.stroke();for(let i=0;i<40;i++){const t=i/40;glow(cx-S*.2-t*S*.8,cy+S*.15+t*S*.5,3,.35,[160,200,255])}}
+ else if(k==='void'){for(let i=0;i<3500;i++){const a=r()*6.28,rad=S*(1+Math.abs(gauss(r))*.35);c.fillStyle=`rgba(170,200,255,${.15+r()*.4})`;c.fillRect(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*.85,1.3,1.3)}for(let i=0;i<14;i++)glow(cx+gauss(r)*S*.4,cy+gauss(r)*S*.3,2.5,.7,[255,230,200])}
+ else if(k==='wall'||k==='lania'||k==='web'){const n=k==='lania'?7:9;const nodes=[];for(let i=0;i<n;i++)nodes.push([cx+(r()-.5)*W*.85,cy+(r()-.5)*Hh*.8]);if(k==='wall')nodes.forEach((p,i)=>{p[0]=W*.08+i*W*.84/(n-1);p[1]=cy+Math.sin(i)*Hh*.12});
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const d=Math.hypot(nodes[i][0]-nodes[j][0],nodes[i][1]-nodes[j][1]);if(d<W*.38||(k==='wall'&&j===i+1)){for(let s=0;s<220;s++){const t=r();c.fillStyle=`rgba(${R},${G},${B},${.2+r()*.5})`;c.fillRect(nodes[i][0]+(nodes[j][0]-nodes[i][0])*t+gauss(r)*5,nodes[i][1]+(nodes[j][1]-nodes[i][1])*t+gauss(r)*5,1.3,1.3)}}}
+  nodes.forEach(p=>glow(p[0],p[1],10,.8,[255,226,190]));if(k==='lania'){for(let i=0;i<40;i++){const a=r()*6.28,d=S*(.4+r());c.strokeStyle='rgba(159,220,255,.25)';c.beginPath();c.moveTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.7);c.lineTo(cx+Math.cos(a)*d*.75,cy+Math.sin(a)*d*.7*.75);c.stroke()}glow(cx,cy,S*.3,.4,[255,160,110])}}
+ else if(k==='glow'){glow(cx,cy,S,.5,[255,150,100]);for(let i=0;i<120;i++){const a=r()*6.28,d=S*(.4+r()*.9);c.strokeStyle='rgba(255,200,160,.3)';c.beginPath();c.moveTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d);c.lineTo(cx+Math.cos(a)*d*.8,cy+Math.sin(a)*d*.8);c.stroke()}glow(cx,cy,S*.15,.9,[255,220,190])}
+ else if(k==='bullet'){glow(cx-S*.55,cy,S*.5,.45,[120,160,255]);glow(cx+S*.45,cy,S*.4,.45,[120,160,255]);glow(cx-S*.2,cy,S*.35,.5,[255,110,190]);glow(cx+S*.25,cy,S*.22,.55,[255,110,190]);for(let i=0;i<40;i++)glow(cx+gauss(r)*S*.8,cy+gauss(r)*S*.35,3+r()*4,.8,[255,230,200])}
+ else if(k==='deep'){for(let i=0;i<260;i++){const x=r()*W,y=r()*Hh,s=r()<.06?6+r()*10:1.5+r()*3.5;const col=r()<.3?[255,150,90]:r()<.6?[170,200,255]:[255,230,200];glow(x,y,s,.8,col);if(s>6){c.save();c.translate(x,y);c.rotate(r()*3);c.fillStyle=`rgba(${col},.35)`;c.restore()}}}
+ else if(k==='baby'){glow(cx,cy,S*.18,.9,[255,120,140]);glow(cx,cy,S*.05,1,[255,220,220]);for(let i=0;i<20;i++)glow(r()*W,r()*Hh,2+r()*2,.5,[255,180,150])}
+ else if(k==='cmb'||k==='sphere'){const img=c.getImageData(0,0,W,Hh);const blobs=[];for(let i=0;i<70;i++)blobs.push([r()*W,r()*Hh,10+r()*50,r()*2-1]);
+  for(let y=0;y<Hh;y+=2)for(let x=0;x<W;x+=2){const ex=(x-cx)/(W*.47),ey=(y-cy)/(Hh*.47);if(ex*ex+ey*ey>1)continue;let v=0;for(const b of blobs){const dx=x-b[0],dy=y-b[1];v+=b[3]*Math.exp(-(dx*dx+dy*dy)/(b[2]*b[2]))}v=Math.max(-1,Math.min(1,v));
+   const rr=v>0?120+135*v:120+40*v,gg=v>0?110+80*v:110+60*v,bb=v>0?130-90*v:150-100*v;for(const[a,bq]of[[0,0],[1,0],[0,1],[1,1]]){const q=((y+bq)*W+x+a)*4;img.data[q]=rr;img.data[q+1]=gg;img.data[q+2]=bb;img.data[q+3]=255}}
+  c.putImageData(img,0,0);if(k==='sphere'){c.globalCompositeOperation='source-over';const g=c.createRadialGradient(cx,cy,0,cx,cy,Hh*.45);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.8,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,Hh);c.globalCompositeOperation='lighter';glow(cx,cy,8,1,[255,180,120])}}
+ c.globalCompositeOperation='source-over';return cv}
+
+// ---------- 3D ----------
+const view=$('view'),labels=$('labels');let renderer,scene,camera,controls,ok3d=false,cur=0,auto=true,tags=[],raf=0,clock=0;
+const groups={};
+function init3D(){if(!window.THREE)return false;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){return false}
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setClearColor(0x000000);view.prepend(renderer.domElement);
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(55,1,0.1,20000);controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.autoRotate=true;controls.autoRotateSpeed=.45;controls.minDistance=8;controls.maxDistance=900;
+ controls.addEventListener('start',()=>{$('hint').style.opacity=0});
+ scene.add(starfield());new ResizeObserver(resize).observe(view);resize();return true}
+function resize(){if(!renderer)return;const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function pts(pos,col,size,opa=1){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ return new THREE.Points(g,new THREE.PointsMaterial({size,vertexColors:true,transparent:true,opacity:opa,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true,map:dotTex()}))}
+let _dt;function dotTex(){if(_dt)return _dt;const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d');const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64);_dt=new THREE.CanvasTexture(cv);return _dt}
+function starfield(){const r=rng(7),p=[],c=[];for(let i=0;i<3000;i++){const u=r()*2-1,a=r()*6.2832,s=Math.sqrt(1-u*u),R=3000+r()*2000;p.push(R*s*Math.cos(a),R*u,R*s*Math.sin(a));const b=.4+r()*.6;c.push(b,b,b*(r()<.3?1.2:1))}return pts(p,c,14,.9)}
+// a 3D particle galaxy
+function galaxy3D(opt){const {n=30000,R=50,arms=2,thick=.06,seed=1,bar=0,col=[1,.88,.7],kind='spiral'}=opt;const r=rng(seed),p=[],c=[];
+ for(let i=0;i<n;i++){let x,y,z,cl;
+  if(kind==='elliptical'){const rr=Math.pow(r(),1.6)*R;const u=r()*2-1,a=r()*6.28,s=Math.sqrt(1-u*u);x=rr*s*Math.cos(a);y=rr*u*.7;z=rr*s*Math.sin(a);const w=1-rr/R*.3;cl=[col[0]*w,col[1]*w,col[2]*w*.9]}
+  else if(kind==='irregular'){x=gauss(r)*R*.5+(r()<.3?R*.3:0);y=gauss(r)*R*.15;z=gauss(r)*R*.3;cl=r()<.6?[.7,.8,1]:col}
+  else{const core=r()<.22;if(core){const rr=Math.abs(gauss(r))*R*.12;const u=r()*2-1,a=r()*6.28,s=Math.sqrt(1-u*u);x=rr*s*Math.cos(a);y=rr*u*.6;z=rr*s*Math.sin(a);if(bar){x=gauss(r)*R*.27;z=gauss(r)*R*.07}cl=[1,.85,.62]}
+   else{const arm=i%arms,t=Math.pow(r(),.65),ang=t*4.4+arm*6.2832/arms+gauss(r)*.22+(bar?.0:0),rad=R*(.1+t*.95)+gauss(r)*R*.035;x=Math.cos(ang)*rad;z=Math.sin(ang)*rad;y=gauss(r)*R*thick*(1-t*.6);
+    const hot=r();cl=hot<.45?[.6,.75,1]:hot<.5?[1,.45,.65]:col}}
+  p.push(x,y,z);const b=.5+r()*.5;c.push(cl[0]*b,cl[1]*b,cl[2]*b)}
+ return pts(p,c,opt.size||1.1,.95)}
+function sprite(o,scale){const tex=new THREE.CanvasTexture(drawKind(o,256,256));const m=new THREE.SpriteMaterial({map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});const s=new THREE.Sprite(m);s.scale.set(scale,scale,1);return s}
+function radec(ra,dec,d){const a=ra*Math.PI/180,b=dec*Math.PI/180;return new THREE.Vector3(Math.cos(b)*Math.cos(a)*d,Math.sin(b)*d,-Math.cos(b)*Math.sin(a)*d)}
+function marker(color){const g=new THREE.SphereGeometry(1,16,12);return new THREE.Mesh(g,new THREE.MeshBasicMaterial({color}))}
+// cosmic web of filaments
+function web(R,seed,nNodes,per,col=[.55,.7,1]){const r=rng(seed),N=[];for(let i=0;i<nNodes;i++){const u=r()*2-1,a=r()*6.28,s=Math.sqrt(1-u*u),rr=Math.cbrt(r())*R;N.push([rr*s*Math.cos(a),rr*u,rr*s*Math.sin(a)])}
+ const p=[],c=[];for(let i=0;i<nNodes;i++){const d=N.map((q,j)=>[Math.hypot(q[0]-N[i][0],q[1]-N[i][1],q[2]-N[i][2]),j]).sort((a,b)=>a[0]-b[0]);for(let k=1;k<=3;k++){const j=d[k][1];if(j<i)continue;for(let s=0;s<per;s++){const t=r(),j2=R*.012;p.push(N[i][0]+(N[j][0]-N[i][0])*t+gauss(r)*j2,N[i][1]+(N[j][1]-N[i][1])*t+gauss(r)*j2,N[i][2]+(N[j][2]-N[i][2])*t+gauss(r)*j2);const b=.35+r()*.6;c.push(col[0]*b,col[1]*b,col[2]*b)}}
+  for(let s=0;s<per*1.2;s++){p.push(N[i][0]+gauss(r)*R*.02,N[i][1]+gauss(r)*R*.02,N[i][2]+gauss(r)*R*.02);c.push(1,.85,.65)}}
+ return pts(p,c,R*.0065,.95)}
+
+function build(i){const lv=LEVELS[i];if(groups[lv.id])return groups[lv.id];const g=new THREE.Group();const items=[];
+ const add=(o,pos,obj3)=>{if(obj3){obj3.position.copy(pos);g.add(obj3)}items.push({o,pos})};
+ if(lv.id==='mw'){const mw=galaxy3D({n:46000,R:55,arms:4,bar:1,seed:3,size:1.25});g.add(mw);
+  const sun=marker(0xff8a3d);sun.scale.setScalar(1.3);const sp=new THREE.Vector3(26.7*Math.cos(2.2),0,26.7*Math.sin(2.2));sun.position.copy(sp);g.add(sun);items.push({you:1,pos:sp});
+  add(OBJ.find(o=>o.id==='milkyway'),new THREE.Vector3(0,4,0));
+  const sgr=OBJ.find(o=>o.id==='sgrdw');add(sgr,new THREE.Vector3(-14,-22,10),sprite(sgr,16));
+  const lmc=OBJ.find(o=>o.id==='lmc');add(lmc,new THREE.Vector3(50,-120,60).multiplyScalar(.75),sprite(lmc,34));
+  const smc=OBJ.find(o=>o.id==='smc');add(smc,new THREE.Vector3(70,-140,95).multiplyScalar(.8),sprite(smc,22))}
+ else if(lv.id==='lg'){const mw=galaxy3D({n:12000,R:5,arms:4,bar:1,seed:3,size:.5});g.add(mw);items.push({you:1,pos:new THREE.Vector3(0,1,0)});
+  const a=OBJ.find(o=>o.id==='m31'),pa=radec(a.ra,a.dec,a.d/lv.unit);const ga=galaxy3D({n:16000,R:7.5,arms:2,seed:9,size:.6});ga.position.copy(pa);ga.rotation.set(1.1,.3,.4);g.add(ga);items.push({o:a,pos:pa});
+  const t=OBJ.find(o=>o.id==='m33'),pt=radec(t.ra,t.dec,t.d/lv.unit);const gt=galaxy3D({n:6000,R:3,arms:3,seed:11,size:.45,col:[.8,.88,1]});gt.position.copy(pt);gt.rotation.set(.6,0,.9);g.add(gt);items.push({o:t,pos:pt});
+  const r=rng(21),dp=[],dc=[];for(let k=0;k<70;k++){const near=r()<.55?pa:new THREE.Vector3();const q=new THREE.Vector3(gauss(r),gauss(r),gauss(r)).multiplyScalar(r()<.5?9:20).add(near);for(let s=0;s<60;s++){dp.push(q.x+gauss(r)*.6,q.y+gauss(r)*.6,q.z+gauss(r)*.6);dc.push(.9,.85,.75)}}g.add(pts(dp,dc,.35,.7));
+  const grp=OBJ.find(o=>o.id==='lgroup');items.push({o:grp,pos:pa.clone().multiplyScalar(.5).add(new THREE.Vector3(0,22,0))})}
+ else if(lv.id==='nb'){g.add(galaxy3D({n:3000,R:2.5,arms:4,bar:1,seed:3,size:.5}));items.push({you:1,pos:new THREE.Vector3(0,.6,0)});
+  OBJ.filter(o=>o.lv==='nb').forEach(o=>{const p=radec(o.ra,o.dec,o.d/lv.unit);if(o.id==='virgo'){const r=rng(5),q=[],cc=[];for(let k=0;k<1500;k++){q.push(p.x+gauss(r)*9,p.y+gauss(r)*9,p.z+gauss(r)*9);const b=.5+r()*.5;cc.push(b,b*.9,b*.75)}g.add(pts(q,cc,.9,.9));items.push({o,pos:p.clone().add(new THREE.Vector3(0,14,0))})}else add(o,p,sprite(o,o.id==='m87'?14:12))});
+  const r=rng(31),q=[],cc=[];for(let k=0;k<900;k++){const v=new THREE.Vector3(gauss(r),gauss(r),gauss(r)).normalize().multiplyScalar(20+r()*130);q.push(v.x,v.y,v.z);cc.push(.7,.75,.9)}g.add(pts(q,cc,.7,.6))}
+ else if(lv.id==='sc'){g.add(web(160,44,70,260,[.55,.75,1]));items.push({you:1,pos:new THREE.Vector3(0,0,0)});const me=marker(0xff8a3d);me.scale.setScalar(1.6);g.add(me);
+  const lan=OBJ.find(o=>o.id==='laniakea');items.push({o:lan,pos:new THREE.Vector3(0,70,0)});
+  OBJ.filter(o=>o.lv==='sc'&&o.ra!==undefined).forEach(o=>{let p=radec(o.ra,o.dec,o.d/lv.unit);if(p.length()>150)p.setLength(150);add(o,p,sprite(o,o.id==='ga'?40:16))});
+  const v=OBJ.find(o=>o.id==='virgo');const pv=radec(v.ra,v.dec,v.d/lv.unit);const vs=sprite(v,10);vs.position.copy(pv);g.add(vs)}
+ else if(lv.id==='web'){g.add(web(200,77,110,240,[.6,.72,1]));items.push({you:1,pos:new THREE.Vector3()});const me=marker(0xff8a3d);me.scale.setScalar(1.6);g.add(me);
+  OBJ.filter(o=>o.lv==='web').forEach(o=>{let p=radec(o.ra,o.dec,Math.min(200,o.d/lv.unit));if(o.id==='bootes'){const b=new THREE.Mesh(new THREE.SphereGeometry(16,24,16),new THREE.MeshBasicMaterial({color:0x34507a,transparent:true,opacity:.12,depthWrite:false}));b.position.copy(p);g.add(b);items.push({o,pos:p})}else add(o,p,sprite(o,o.id==='sloan'?36:14))})}
+ else if(lv.id==='obs'){const R=110;g.add(web(R*.9,91,140,150,[.6,.7,1]));
+  const tex=new THREE.CanvasTexture(drawKind({id:'cmbtex',k:'cmb',col:'#ff9a6b'},1024,512));const sh=new THREE.Mesh(new THREE.SphereGeometry(R,64,40),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));g.add(sh);
+  const me=marker(0xff8a3d);me.scale.setScalar(2);g.add(me);items.push({you:1,pos:new THREE.Vector3()});
+  OBJ.filter(o=>o.lv==='obs').forEach(o=>{if(o.id==='cmb')items.push({o,pos:new THREE.Vector3(0,R*.98,0)});else if(o.id==='universe')items.push({o,pos:new THREE.Vector3(R*.72,-R*.62,R*.1)});else{const p=radec(o.ra,o.dec,R*o.ago/13.8e9*(o.id==='xdf'?1.02:.94));add(o,p,sprite(o,o.id==='momz14'?8:12))}})}
+ else if(lv.th){const r=rng(13);for(let k=0;k<18;k++){const rad=8+r()*26;const m=new THREE.Mesh(new THREE.SphereGeometry(rad,40,28),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL(.55+r()*.35,.7,.55),transparent:true,opacity:.1,depthWrite:false,blending:THREE.AdditiveBlending}));m.position.set(gauss(r)*60,gauss(r)*40,gauss(r)*60);m.userData.sp=.2+r()*.6;g.add(m);
+   const w=new THREE.Mesh(new THREE.SphereGeometry(rad*1.005,24,16),new THREE.MeshBasicMaterial({color:0x9fdcff,wireframe:true,transparent:true,opacity:.05}));w.position.copy(m.position);g.add(w);
+   const ip=[],ic=[];for(let s=0;s<260;s++){const v=new THREE.Vector3(gauss(r),gauss(r),gauss(r)).normalize().multiplyScalar(rad*Math.cbrt(r())).add(m.position);ip.push(v.x,v.y,v.z);ic.push(1,.9,.8)}g.add(pts(ip,ic,.6,.8))}
+  g.userData.foam=1}
+ g.userData.items=items;groups[lv.id]=g;return g}
+
+function showLevel(i){cur=i;const lv=LEVELS[i];document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('lv-name').textContent=L(lv.n);$('lv-desc').textContent=L(lv.d);$('lv-scale').textContent='↔ '+L(lv.s);
+ $('sec-obj').hidden=!!lv.th;$('sec-th').hidden=!lv.th;renderList();
+ if(ok3d){Object.values(groups).forEach(g=>g.visible=false);const g=build(i);if(!g.parent)scene.add(g);g.visible=true;frame(i);makeTags(g)}
+ const tb=document.querySelectorAll('#tabs button')[i];if(tb&&tb.scrollIntoView)tb.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})
+ try{history.replaceState(null,'','#'+lv.id)}catch(e){}}
+function frame(i){const lv=LEVELS[i],g=groups[lv.id];const dir=new THREE.Vector3(...lv.cam);if(!['lg','nb'].includes(lv.id)){camera.position.copy(dir);controls.target.set(0,0,0);controls.update();return}
+ const ps=g.userData.items.map(it=>it.pos);const box=new THREE.Box3().setFromPoints(ps);const c=box.getCenter(new THREE.Vector3());const r=Math.max(20,box.getSize(new THREE.Vector3()).length()*.5);
+ controls.target.copy(c);camera.position.copy(c).add(dir.normalize().multiplyScalar(r*2.3));controls.update()}
+function makeTags(g){labels.innerHTML='';tags=[];for(const it of g.userData.items){const b=document.createElement('button');b.className='tag'+(it.you?' you':'');b.textContent=it.you?'☉ '+tr('you'):L(it.o.n);if(!it.you)b.onclick=()=>openObj(it.o);else b.tabIndex=-1;labels.append(b);tags.push({b,pos:it.pos})}}
+function placeTags(){if(!tags.length)return;const w=view.clientWidth,h=view.clientHeight,v=new THREE.Vector3();const g=groups[LEVELS[cur].id];
+ for(const t of tags){v.copy(t.pos).applyMatrix4(g.matrixWorld).project(camera);const on=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;t.b.style.display=on?'':'none';if(on)t.b.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-140%)`}}
+function loop(){raf=requestAnimationFrame(loop);clock+=.016;controls.autoRotate=auto;controls.update();const g=groups[LEVELS[cur].id];if(g&&g.userData.foam)g.children.forEach((m,i)=>{if(m.userData.sp){const s=1+Math.sin(clock*m.userData.sp+i)*.04;m.scale.setScalar(s)}});renderer.render(scene,camera);placeTags()}
+
+// ---------- lists and details ----------
+function media(o,host,big){host.querySelectorAll('img,canvas').forEach(e=>e.remove());const badge=host.querySelector('.badge');
+ const ill=()=>{const cv=drawKind(o,big?1024:512,big?560:320);host.prepend(cv);if(badge){badge.className='badge ill';badge.textContent=tr('ill')}};
+ if(o.img){const im=new Image();im.alt=L(o.n);im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove();ill()};im.src=o.img.src;host.prepend(im);if(badge){badge.className='badge real';badge.textContent=tr('real')+' · '+o.img.by}}else ill()}
+function renderList(){const lv=LEVELS[cur];$('list-h').textContent=tr('list')+': '+L(lv.n);const gr=$('grid');gr.innerHTML='';
+ OBJ.filter(o=>o.lv===lv.id).forEach(o=>{const b=document.createElement('button');b.className='card';b.innerHTML='<div class="ph"><span class="badge"></span></div><div class="tx"><b></b><span></span></div>';b.querySelector('b').textContent=L(o.n);b.querySelector('.tx span').textContent=L(o.t);media(o,b.querySelector('.ph'));b.onclick=()=>openObj(o);gr.append(b)});
+ const tg=$('tgrid');tg.innerHTML='';THEORY.forEach(t=>{const d=document.createElement('div');d.className='theory';d.innerHTML='<h4></h4><span class="st"></span><p></p><div class="who"></div>';d.querySelector('h4').textContent=L(t.n);const s=d.querySelector('.st');s.className='st '+t.st;s.textContent=L(t.s);d.querySelector('p').textContent=L(t.p);d.querySelector('.who').textContent=L(t.w);tg.append(d)})}
+function stat(k,v){if(!v)return'';const d=document.createElement('div');d.className='stat';d.innerHTML='<small></small><strong></strong>';d.querySelector('small').textContent=k;d.querySelector('strong').textContent=v;return d}
+function openObj(o){media(o,$('d-media'),true);$('d-name').textContent=L(o.n);$('d-type').textContent=L(o.t);const st=$('d-stats');st.innerHTML='';
+ [stat(tr('dist'),L(o.dist)),stat(tr('size'),L(o.size)),stat(tr('light'),epoch(o.ago)),o.x?stat(tr('more'),L(o.x)):''].forEach(e=>e&&st.append(e));
+ $('d-fact').textContent=L(o.f);const cr=$('d-cred');cr.innerHTML='';
+ if(o.img){if(o.imgcap){cr.append(L(o.imgcap));cr.append(document.createElement('br'))}cr.append(tr('credit')+': '+o.img.c+' · ');const a=document.createElement('a');a.href=o.img.page;a.target='_blank';a.rel='noopener';a.textContent=tr('source')+' ('+(o.img.by==='Webb'?'ESA/Webb':'ESA/Hubble')+')';cr.append(a)}else cr.textContent=tr('illnote');
+ const dl=$('dlg');if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
+$('d-x').onclick=()=>$('dlg').close();$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+// ---------- language and tabs ----------
+function tabs(){const nav=$('tabs');nav.innerHTML='';LEVELS.forEach((lv,i)=>{const b=document.createElement('button');if(lv.th)b.className='th';b.innerHTML=`${i<6?(i+1)+'. ':'✦ '}<span></span><small></small>`;b.querySelector('span').textContent=L(lv.n);b.querySelector('small').textContent=L(lv.s);b.onclick=()=>showLevel(i);b.setAttribute('aria-pressed',i===cur);nav.append(b)})}
+function setLang(l){lang=l;try{localStorage.setItem('ca-lang',l)}catch(e){}document.documentElement.lang=l;$('l-en').setAttribute('aria-pressed',l==='en');$('l-te').setAttribute('aria-pressed',l==='te');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));tabs();showLevel(cur)}
+$('l-en').onclick=()=>setLang('en');$('l-te').onclick=()=>setLang('te');
+$('b-rot').onclick=()=>{auto=!auto;$('b-rot').textContent=auto?'❚❚':'▶'};
+$('b-home').onclick=()=>{if(ok3d)frame(cur)};
+
+ok3d=init3D();
+if(!ok3d){view.style.height='auto';view.style.minHeight='0';$('hint').hidden=true;const lv=document.createElement('p');view.querySelector('.hud').style.position='static'}
+const start=LEVELS.findIndex(l=>'#'+l.id===location.hash);cur=start>=0?start:0;
+setLang(lang);
+if(ok3d)loop();
+setTimeout(()=>{$('hint').style.opacity=0},6000);
+</script>
+</body>
+</html>
